@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex, nofollow">
+<title>Does Darkbloom's provider supply survive its subsidy? — an independent study</title>
+<meta name="description" content="An independent, agent-based study of the Darkbloom provider market: does supply churn as the base-reward floor tapers? Calibrated to their published earnings calculator to the cent." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c0f; --panel:#141419; --panel-2:#1b1b22; --line:#26262f; --line-2:#33333f;
+    --ink:#f4f4f6; --mute:#9a9aa8; --mute-2:#6c6c7a;
+    --bloom:#a98bff; --bloom-soft:#6d54c9; --good:#4ac07f; --warn:#ffb454; --bad:#ff6b6b;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
+    --sans:"Inter",-apple-system,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;letter-spacing:-0.011em}
+  ::selection{background:var(--bloom-soft);color:#fff}
+  a{color:var(--bloom);text-decoration:none} a:hover{text-decoration:underline}
+  header{padding:64px 24px 44px;border-bottom:1px solid var(--line);background:radial-gradient(1200px 400px at 50% -120px,#1a1526,#0c0c0f)}
+  .wrap{max-width:760px;margin:0 auto}
+  .wrap-wide{max-width:860px;margin:0 auto}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--bloom);margin-bottom:18px}
+  h1{margin:0 0 18px;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-0.035em}
+  h1 .accent{color:var(--bloom)}
+  .lede{color:var(--mute);font-size:18px;max-width:660px}
+  .lede b{color:var(--ink);font-weight:600}
+  main{padding:8px 24px 40px}
+  section{max-width:760px;margin:0 auto;padding:44px 0 4px;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  h2{font-size:27px;font-weight:700;letter-spacing:-0.025em;margin:8px 0 6px}
+  h3{font-size:17px;font-weight:600;margin:26px 0 4px;letter-spacing:-0.01em}
+  p{margin:14px 0}
+  .mute{color:var(--mute)}
+  strong{font-weight:600}
+  .pull{font-size:20px;line-height:1.45;color:var(--ink);border-left:2px solid var(--bloom);padding:2px 0 2px 20px;margin:24px 0;font-weight:500}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:24px 0;overflow-x:auto}
+  .card table{min-width:560px}
+  .cap{color:var(--mute-2);font-size:12.5px;font-family:var(--mono);line-height:1.6;margin-top:12px}
+  figure{margin:26px 0}
+  figure svg{display:block;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px}
+  figcaption{color:var(--mute-2);font-size:12.5px;margin-top:10px;font-family:var(--mono);line-height:1.6}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:22px 0}
+  th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.07em;color:var(--mute-2);font-weight:500}
+  td:first-child{color:var(--ink)}
+  td.num,th.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+  code{font-family:var(--mono);font-size:13px;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#cfc4ff}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--mute);margin:10px 2px 0}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  .good-t{color:var(--good)} .warn-t{color:var(--warn)} .bad-t{color:var(--bad)} .bloom-t{color:var(--bloom)}
+  ul.clean{margin:14px 0;padding-left:0;list-style:none}
+  ul.clean li{position:relative;padding-left:22px;margin:10px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--bloom-soft)}
+  footer{border-top:1px solid var(--line);padding:34px 24px 60px;background:#0a0a0d}
+  .flinks{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 22px}
+  .flinks a{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line-2);border-radius:8px;padding:9px 14px;color:var(--ink)}
+  .flinks a:hover{border-color:var(--bloom-soft);text-decoration:none}
+  .byline{font-size:15px;color:var(--mute);margin:0 0 18px}
+  .byline strong{color:var(--ink);font-weight:600}
+  .byline a{color:var(--bloom)}
+  .disc{color:var(--mute-2);font-family:var(--mono);font-size:11px;line-height:1.7;max-width:760px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Independent analysis · 2026-07-02</div>
+    <h1>Darkbloom proved inference on a Mac is cheap.<br>It left open whether the <span class="accent">supply survives the subsidy</span>.</h1>
+    <p class="lede">Darkbloom pays people to run private LLM inference on idle Apple Silicon, funded by a <b>base-reward floor</b> that "tapers as the network grows." We rebuilt their published earnings model to the cent, put an agent-based market on top of it, and asked the question their paper and their site both leave open: <b>as that floor tapers, does provider supply churn before real demand grows to replace it?</b></p>
+  </div>
+</header>
+
+<main>
+
+<!-- 1 -->
+<section>
+  <h2>What Darkbloom is</h2>
+  <p><a href="https://darkbloom.dev">Darkbloom</a> (a Layr-Labs / Eigen Labs project, from the <em>Private Distributed Inference on Consumer Hardware</em> paper by G. Naik) is a network that routes private LLM inference to consumer Macs. If you have an idle Apple Silicon machine that passes their hardware attestation, you can join as a <strong>provider</strong>: your Mac serves inference requests, and you get paid.</p>
+  <p>Two things pay a provider. <strong>Usage revenue</strong> — you keep 100% of inference fees during the alpha — and a <strong>base-reward floor</strong>: a flat monthly amount by memory tier ($10 for a 24 GB machine up to $40 for 512 GB), paid to attested machines that stay online ≥ 90% of the month. Their earnings calculator advertises a headline case — a 48 GB M4 Max running Gemma 4 26B at $0.15/kWh — at <strong>$197/mo</strong>.</p>
+  <p>The catch is in the calculator's fine print and the site's own disclaimer. That $197 assumes <strong>80% utilization</strong> — the machine busy 80% of the time. And the floor is paid <em>"up to a fixed monthly budget … and they taper as the network grows."</em> Neither the paper nor the site says how fast the floor tapers, or what happens to the people running the machines when it does.</p>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2>The question their materials leave open</h2>
+  <p>The paper's economics is a <strong>feasibility</strong> argument. Its §13 shows the marginal cost of a token on a Mac is low and beats cloud inference 6–32× for small-active mixture-of-experts models. That's a real result — but it's about unit cost, not about whether people keep their machines plugged in.</p>
+  <p>The site publishes a clean per-provider <strong>earnings</strong> model. But it advertises earnings at a utilization the live network doesn't come close to, and the taper schedule — the one lever that decides how the floor shrinks — is simply not published.</p>
+  <p class="pull">Neither artifact answers the market-design question: does provider <em>supply persist</em> as the fixed reward budget tapers, before organic demand grows enough to replace the subsidy? That gap is what this study fills.</p>
+  <p>So we built a simulation to find out — under the discipline that every number tracing back to Darkbloom is imported exactly, and every number we had to supply is labeled an assumption and swept across its plausible range.</p>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2>How we built it</h2>
+  <p>The foundation is an <strong>exact port of their earnings calculator</strong> (<code>darkbloom.dev/earn-calculator.js</code>). Same throughput model (bandwidth-bound decode, 4× continuous batching), same token prices, same electricity treatment, same 90%-uptime floor ramp. Fed their headline inputs, it reproduces the site to the cent:</p>
+  <table>
+    <tr><th>step</th><th class="num">our engine</th><th class="num">site shows</th></tr>
+    <tr><td>effective decode</td><td class="num">262.08 tok/s</td><td class="num">262.1 tok/s</td></tr>
+    <tr><td>monthly revenue</td><td class="num">$183.41</td><td class="num">$183.41</td></tr>
+    <tr><td>monthly electricity</td><td class="num">−$2.59</td><td class="num">−$2.59</td></tr>
+    <tr><td>base-reward floor</td><td class="num">+$16.00</td><td class="num">+$16.00</td></tr>
+    <tr><td><strong>total</strong></td><td class="num"><strong>$196.82</strong></td><td class="num"><strong>$197</strong></td></tr>
+  </table>
+  <p>On top of that engine we run an <strong>agent-based market</strong>: a heterogeneous population of ~4,000 potential providers (drawn from the live chip/RAM and geographic mix), each with its own hardware, electricity price, uptime behavior, and opportunity cost. Every month, demand is routed to machines by the coordinator's latency-minimizing scheduler, providers are paid, and they enter or exit based on whether their take-home clears what they'd rather do with the machine. The reward budget, the taper schedule, and the demand trajectory are the levers we sweep.</p>
+  <p>The whole thing is anchored to the network's telemetry at <em>two points in time</em>: the live <code>api.darkbloom.dev/v1/stats</code> (retrieved twice on 2026-07-02, hours apart) — <strong>329 active providers, 92% code-attested</strong>, and a demand level far below the calculator's 80% — plus an <strong>archived copy of the same endpoint from 2026-04-21</strong> (via web.archive.org), which turns the snapshot into a 10-week series: where the network is, <em>and how fast it's moving</em>. Both turn out to be the crux of the story.</p>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2>Today, the base reward <em>is</em> the paycheck</h2>
+  <p>The calculator advertises $197/mo at 80% utilization. The live network runs nowhere near that. Exactly how far below is genuinely ambiguous in the public telemetry, and it's worth being honest about the range: the <code>token_budget_utilization</code> field reads <strong>~0.6%</strong>, while the same endpoint's throughput series implies serving at <strong>~3%</strong> of fleet capacity (its own <code>utilization</code> / <code>warm_utilization</code> fields say the hottest model is actually saturated — the network is supply-limited there, not idle overall).</p>
+  <p>Read the demand anywhere in that <strong>0.6–3% band</strong> and re-run their own formula: the reference machine earns <strong>~$1–7/mo of usage income against its $16 floor</strong>. The floor is <strong>70–92% of take-home</strong> — versus 8% at the advertised 80% utilization.</p>
+  <figure>
+    <svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" width="100%">
+<rect x="60" y="131.06" width="90" height="8.94" fill="#a98bff"/>
+<rect x="60" y="30.0" width="90" height="101.06" fill="#4ac07f"/>
+<text x="105.0" y="24.0" text-anchor="middle" font-size="12" fill="#f4f4f6" font-weight="600">$197</text>
+<text x="105.0" y="156" text-anchor="middle" font-size="10.5" fill="#9a9aa8">At 80% util (their calculator)</text>
+<text x="105.0" y="170" text-anchor="middle" font-size="10" fill="#6c6c7a">floor = 8% of take-home</text>
+<rect x="300" y="131.06" width="90" height="8.94" fill="#a98bff"/>
+<rect x="300" y="130.30" width="90" height="0.76" fill="#4ac07f"/>
+<text x="345.0" y="124.30" text-anchor="middle" font-size="12" fill="#f4f4f6" font-weight="600">$17</text>
+<text x="345.0" y="156" text-anchor="middle" font-size="10.5" fill="#9a9aa8">At ~0.6% util (live, today)</text>
+<text x="345.0" y="170" text-anchor="middle" font-size="10" fill="#6c6c7a">floor = 92% of take-home</text>
+<rect x="368" y="10" width="10" height="10" fill="#a98bff"/><text x="383" y="19" font-size="10.5" fill="#9a9aa8">base reward ($16 floor)</text>
+<rect x="368" y="26" width="10" height="10" fill="#4ac07f"/><text x="383" y="35" font-size="10.5" fill="#9a9aa8">usage (net)</text>
+</svg>
+    <figcaption>The reference 48 GB M4 Max, at the calculator's assumed utilization vs. the live network's. At today's demand the base-reward floor, not inference revenue, is almost the entire paycheck.</figcaption>
+  </figure>
+  <p>None of this is a flaw. Paying supply to show up before demand exists is exactly what a bootstrap subsidy is <em>for</em> — an alpha network where the floor dominates provider economics is one that's working as designed. The only open question is the <strong>exit path</strong>: what happens to that supply as the subsidy winds down and usage is meant to take over.</p>
+  <p class="pull">Whatever the taper does to that floor is, right now, almost the entire economic signal a compliant provider sees. That's what makes the design of the taper — not the level of usage — the thing that decides whether supply stays.</p>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2>A fixed budget is stable — a <span class="bad-t">calendar</span> taper cliffs</h2>
+  <p>The site's own words — <em>"a fixed monthly budget … tapers as the network grows"</em> — describe a specific, benign mechanism: ration one constant budget across whoever's compliant. As the population grows, each machine's share of the floor falls, until entry stops at the marginal provider's opportunity cost. It finds an equilibrium. In our model, <strong>this rule never cliffs</strong> — it's stable at every demand rate we tested.</p>
+  <p>The danger is a <em>different</em> design: withdrawing the budget on a <strong>calendar</strong> — a scheduled cut of, say, 8% per month — which drives the dollar level down on a fixed timeline regardless of whether demand has arrived to replace it. Because a compliant provider is almost entirely floor-funded today, a calendar taper at flat demand collapses supply.</p>
+  <figure>
+    <svg viewBox="0 0 566 278" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono,monospace" width="100%">
+<rect x="65" y="17" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.84"/><text x="99" y="42" text-anchor="middle" font-size="12" fill="#f4f4f6">0.99</text>
+<rect x="135" y="17" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="169" y="42" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="205" y="17" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="239" y="42" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="275" y="17" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="309" y="42" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="345" y="17" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="379" y="42" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="415" y="17" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="449" y="42" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="485" y="17" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="519" y="42" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<text x="54" y="42" text-anchor="end" font-size="11" fill="#9a9aa8">0%</text>
+<rect x="65" y="61" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.67"/><text x="99" y="86" text-anchor="middle" font-size="12" fill="#f4f4f6">0.67</text>
+<rect x="135" y="61" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.69"/><text x="169" y="86" text-anchor="middle" font-size="12" fill="#f4f4f6">0.71</text>
+<rect x="205" y="61" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.72"/><text x="239" y="86" text-anchor="middle" font-size="12" fill="#f4f4f6">0.76</text>
+<rect x="275" y="61" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.76"/><text x="309" y="86" text-anchor="middle" font-size="12" fill="#f4f4f6">0.83</text>
+<rect x="345" y="61" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.84"/><text x="379" y="86" text-anchor="middle" font-size="12" fill="#f4f4f6">0.99</text>
+<rect x="415" y="61" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="449" y="86" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="485" y="61" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="519" y="86" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<text x="54" y="86" text-anchor="end" font-size="11" fill="#9a9aa8">2%</text>
+<rect x="65" y="105" width="68" height="42" rx="3" fill="#ff6b6b" fill-opacity="0.55"/><text x="99" y="130" text-anchor="middle" font-size="12" fill="#f4f4f6">0.46</text>
+<rect x="135" y="105" width="68" height="42" rx="3" fill="#ff6b6b" fill-opacity="0.57"/><text x="169" y="130" text-anchor="middle" font-size="12" fill="#f4f4f6">0.49</text>
+<rect x="205" y="105" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.60"/><text x="239" y="130" text-anchor="middle" font-size="12" fill="#f4f4f6">0.55</text>
+<rect x="275" y="105" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.66"/><text x="309" y="130" text-anchor="middle" font-size="12" fill="#f4f4f6">0.66</text>
+<rect x="345" y="105" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.75"/><text x="379" y="130" text-anchor="middle" font-size="12" fill="#f4f4f6">0.82</text>
+<rect x="415" y="105" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="449" y="130" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="485" y="105" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="519" y="130" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<text x="54" y="130" text-anchor="end" font-size="11" fill="#9a9aa8">4%</text>
+<rect x="65" y="149" width="68" height="42" rx="3" fill="#ff6b6b" fill-opacity="0.44"/><text x="99" y="174" text-anchor="middle" font-size="12" fill="#f4f4f6">0.25</text>
+<rect x="135" y="149" width="68" height="42" rx="3" fill="#ff6b6b" fill-opacity="0.46"/><text x="169" y="174" text-anchor="middle" font-size="12" fill="#f4f4f6">0.29</text>
+<rect x="205" y="149" width="68" height="42" rx="3" fill="#ff6b6b" fill-opacity="0.52"/><text x="239" y="174" text-anchor="middle" font-size="12" fill="#f4f4f6">0.39</text>
+<rect x="275" y="149" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.59"/><text x="309" y="174" text-anchor="middle" font-size="12" fill="#f4f4f6">0.52</text>
+<rect x="345" y="149" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.71"/><text x="379" y="174" text-anchor="middle" font-size="12" fill="#f4f4f6">0.74</text>
+<rect x="415" y="149" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="449" y="174" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="485" y="149" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="519" y="174" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<text x="54" y="174" text-anchor="end" font-size="11" fill="#9a9aa8">8%</text>
+<rect x="65" y="193" width="68" height="42" rx="3" fill="#ff6b6b" fill-opacity="0.41"/><text x="99" y="218" text-anchor="middle" font-size="12" fill="#f4f4f6">0.20</text>
+<rect x="135" y="193" width="68" height="42" rx="3" fill="#ff6b6b" fill-opacity="0.44"/><text x="169" y="218" text-anchor="middle" font-size="12" fill="#f4f4f6">0.26</text>
+<rect x="205" y="193" width="68" height="42" rx="3" fill="#ff6b6b" fill-opacity="0.50"/><text x="239" y="218" text-anchor="middle" font-size="12" fill="#f4f4f6">0.36</text>
+<rect x="275" y="193" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.59"/><text x="309" y="218" text-anchor="middle" font-size="12" fill="#f4f4f6">0.52</text>
+<rect x="345" y="193" width="68" height="42" rx="3" fill="#ffb454" fill-opacity="0.70"/><text x="379" y="218" text-anchor="middle" font-size="12" fill="#f4f4f6">0.72</text>
+<rect x="415" y="193" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="449" y="218" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<rect x="485" y="193" width="68" height="42" rx="3" fill="#4ac07f" fill-opacity="0.85"/><text x="519" y="218" text-anchor="middle" font-size="12" fill="#f4f4f6">1.00</text>
+<text x="54" y="218" text-anchor="end" font-size="11" fill="#9a9aa8">16%</text>
+<text x="99" y="254" text-anchor="middle" font-size="11" fill="#9a9aa8">0%</text><text x="169" y="254" text-anchor="middle" font-size="11" fill="#9a9aa8">2%</text><text x="239" y="254" text-anchor="middle" font-size="11" fill="#9a9aa8">5%</text><text x="309" y="254" text-anchor="middle" font-size="11" fill="#9a9aa8">8%</text><text x="379" y="254" text-anchor="middle" font-size="11" fill="#9a9aa8">12%</text><text x="449" y="254" text-anchor="middle" font-size="11" fill="#9a9aa8">18%</text><text x="519" y="254" text-anchor="middle" font-size="11" fill="#9a9aa8">25%</text>
+<text x="18" y="13" font-size="10" fill="#6c6c7a">taper ↓ /mo</text>
+<text x="552" y="274" text-anchor="end" font-size="10" fill="#6c6c7a">demand growth /mo →</text>
+</svg>
+    <figcaption>Fraction of peak compliant supply retained at 36 months, calendar taper × demand growth, at the live 0.6% anchor (mean of 3 seeds). Top row (0% taper = fixed budget) is stable everywhere. Below it, survival is a demand-growth diagonal.</figcaption>
+  </figure>
+  <div class="legend"><span><i style="background:var(--good)"></i>stable (≥85% retained)</span><span><i style="background:var(--warn)"></i>cliff / erosion</span><span><i style="background:var(--bad)"></i>collapse (&lt;30%)</span></div>
+  <ul class="clean">
+    <li><strong>The stable region is a diagonal.</strong> To stay stable, demand growth must run ahead of the taper — roughly <strong>6× the taper rate at a slow 2%/mo taper, falling toward ~2× at 8–12%/mo</strong>, and it's unreachable within a 25%/mo growth ceiling for tapers ≥ 16%/mo.</li>
+    <li><strong>The danger zone is exactly where the network sits today</strong> — flat/low demand, where any calendar taper ≥ ~4%/mo cliffs or collapses supply before usage can replace it.</li>
+    <li><strong>Adverse selection makes it worse.</strong> Because the scheduler routes usage to the fastest machines first, a taper strands the compliant, floor-dependent tail: in a 10%/mo stress run, active supply falls <strong>646 → 177</strong>, and ~24% of the survivors are non-compliant machines that never counted on the floor anyway.</li>
+  </ul>
+  <p class="mute">The taper schedule is unpublished, so this is a conditional result. It's not "Darkbloom is broken" — it's "if the floor is ever withdrawn on a schedule rather than rationed within a fixed budget, here is where it breaks, and here's a design that doesn't."</p>
+
+  <h3>Where the network actually is on this diagram — and where it's heading</h3>
+  <p>An archived copy of the same stats endpoint from <strong>April 21</strong> turns the snapshot into a 10-week series. It shows a network on a classic alpha ramp: providers <strong>182 → 328 (+28%/mo)</strong>, and the demand rate up <strong>×343 — doubling roughly every 9 days</strong> — taking utilization from 0.02% to ~3% of fleet capacity.</p>
+  <p>That growth is far above every column in the phase diagram, which reframes the risk precisely: <strong>the danger isn't today's growth — it's a calendar taper that keeps cutting after the ramp stalls.</strong> We simulated exactly that: demand ramping +30%/mo from the current ~3% level, stalling after <em>m</em> months, under an 8%/mo calendar taper.</p>
+  <div class="card">
+    <table>
+      <tr><th>ramp stalls after</th><th class="num">now</th><th class="num">2 mo</th><th class="num">4 mo</th><th class="num">6 mo</th><th class="num">9 mo</th><th class="num">12 mo</th></tr>
+      <tr><td>8%/mo calendar taper</td><td class="num bad-t">0.35 cliff</td><td class="num bad-t">0.42 cliff</td><td class="num bad-t">0.51 cliff</td><td class="num bad-t">0.58 cliff</td><td class="num warn-t">0.70 erosion</td><td class="num warn-t">0.87 erosion</td></tr>
+      <tr><td>fixed budget (control)</td><td class="num good-t">0.96 stable</td><td class="num good-t">0.98 stable</td><td class="num good-t">0.98 stable</td><td class="num good-t">0.97 stable</td><td class="num good-t">0.97 stable</td><td class="num good-t">0.97 stable</td></tr>
+    </table>
+    <p class="cap">Fraction of peak compliant supply retained at 36 months. A calendar taper is a bet that the alpha ramp runs uninterrupted for another year; the fixed budget doesn't care when the ramp stops.</p>
+  </div>
+  <p class="pull">The historical data is the strongest argument <em>for</em> the fixed-budget design: growth this fast makes any taper survivable — right up until it pauses.</p>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2>Pay for retention directly</h2>
+  <p>If the floor's job is to retain supply, pay for retention — not a flat amount to every tier regardless of need. Keep the <strong>same fixed monthly budget</strong>, but distribute it as a <strong>need-based top-up</strong>: give each compliant provider whose usage income falls short of a target the difference, rationed within the budget. No calendar, no scheduled withdrawal.</p>
+  <figure>
+    <svg viewBox="0 0 520 205" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif" width="100%">
+<text x="8" y="16" font-size="12.5" fill="#f4f4f6" font-weight="600">Calendar taper (8%/mo)</text>
+<rect x="8" y="23" width="92" height="28" rx="4" fill="#ff6b6b"/>
+<text x="108" y="41" font-size="12.5" fill="#f4f4f6" font-weight="700">161</text>
+<text x="8" y="64" font-size="10" fill="#6c6c7a">collapse · withdraws budget to $80k</text>
+<text x="8" y="78" font-size="12.5" fill="#f4f4f6" font-weight="600">Constant flat floor</text>
+<rect x="8" y="85" width="368" height="28" rx="4" fill="#9a9aa8"/>
+<text x="384" y="103" font-size="12.5" fill="#f4f4f6" font-weight="700">648</text>
+<text x="8" y="126" font-size="10" fill="#6c6c7a">stable · holds full $242k budget</text>
+<text x="8" y="140" font-size="12.5" fill="#f4f4f6" font-weight="600">Need-based retention floor</text>
+<rect x="8" y="147" width="427" height="28" rx="4" fill="#4ac07f"/>
+<text x="443" y="165" font-size="12.5" fill="#f4f4f6" font-weight="700">752</text>
+<text x="8" y="188" font-size="10" fill="#6c6c7a">stable · same $242k, +16% machines</text>
+</svg>
+    <figcaption>Compliant machines retained at today's flat demand, over 3 years, at equal starting budget. The retention floor holds +16% more machines than a flat floor for the same money — and, unlike a calendar taper, never withdraws faster than demand replaces it.</figcaption>
+  </figure>
+  <p>At today's flat demand it holds <strong>752 compliant machines vs. the flat floor's 648 — +16% for the same $242k</strong> — by not overpaying high-tier machines whose usage already clears the target and redirecting that money to marginal ones. The advantage holds as demand grows (+11–14% at 5–20%/mo), and there's no schedule to guess wrong.</p>
+  <p>We hold two caveats in the open, because a founder would raise them immediately:</p>
+  <ul class="clean">
+    <li><strong>"Supply" here is machine count.</strong> Capacity-weighted (tokens/sec), the retention floor and the flat floor are within a few percent — the extra machines are lower-memory tiers. It buys redundancy and geographic spread at equal capacity and equal spend, not more raw throughput.</li>
+    <li><strong>It needs an incentive guard.</strong> Because the top-up rises as a provider's own usage falls, under a slack budget it's a marginal subsidy to <em>not</em> serve. A real deployment would cap each top-up at the machine's tier floor (never pay a small idle machine more than a large one), or keep part of the tier reward unconditional.</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2>Why you can trust the numbers</h2>
+  <p>This is a work sample, so it's held to a work-sample bar: every published input is traceable, every assumption is labeled and swept, and the whole thing was attacked before it was believed.</p>
+  <p>The calculator port is enforced as a unit test: it reproduces the $197 case exactly or the suite fails. Four more accounting-identity tests check revenue conservation, the budget cap, the uptime cliff, and determinism. Seeds are fixed, so every figure here regenerates from a config in the repo.</p>
+  <h3>Adversarially red-teamed</h3>
+  <p>The findings were put through a multi-agent review whose job was to <em>break</em> them — re-running the simulation code, re-deriving every number from the primary sources, and trying to refute each claim rather than confirm it. It did real damage, and the analysis is better for it: the demand anchor is presented as a <strong>range</strong> (0.6–3%) rather than a single alarming number, with the contradicting telemetry fields disclosed; the headline cliff is scoped to a <strong>calendar</strong> taper, since the fixed-budget rule the site actually describes is the stable case; and the mechanism is presented as a supply-per-dollar improvement with its capacity and incentive caveats stated, not as a universal win.</p>
+  <p>What survived that process is what's above. The claims that didn't survive were cut.</p>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2>Published vs. assumed</h2>
+  <p>The line between "their number" and "our number" is the thing that makes this credible, so it's drawn explicitly.</p>
+  <table>
+    <tr><th>input</th><th>status</th></tr>
+    <tr><td>Earnings engine (throughput, revenue, electricity, floor, uptime ramp)</td><td class="good-t">Published — exact port; reproduces $197</td></tr>
+    <tr><td>Tier rewards, token prices, model catalog, 4× batching, 80% util</td><td class="good-t">Published (site + <code>/v1</code> API)</td></tr>
+    <tr><td>Live network: 329 providers, 92% attested, demand telemetry</td><td class="good-t">Published (<code>/v1/stats</code>)</td></tr>
+    <tr><td>Historical trajectory: 182→328 providers, demand ×343, Apr→Jul</td><td class="good-t">Published (archived <code>/v1/stats</code>, web.archive.org + live pull)</td></tr>
+    <tr><td>Reading <code>token_budget_utilization</code> as the demand level</td><td class="warn-t">Interpreted — value published; we sweep 0.6–6%</td></tr>
+    <tr><td>Floor budget size and taper schedule</td><td class="bad-t">Unpublished — parameterized and swept</td></tr>
+    <tr><td>Demand growth, entry/exit thresholds, uptime & electricity mix</td><td class="bad-t">Assumed — swept openly</td></tr>
+  </table>
+  <p class="mute">Known limitations, disclosed in full in the findings note: the demand anchor is an interpretation of one telemetry field; a 24-month burn-in equilibrates the seeded population before the recorded window (a ~29% settling that's excluded from reported drawdowns); exited providers can re-enter without friction, which flatters the high-growth "stable" cells; and provider behavior is non-strategic, so the mechanism's incentive-gaming surface is a design question, not a simulated result. The collapse/cliff conclusion is robust to all of these; the exact percentages are not.</p>
+  <p class="pull">The paper proved inference on a Mac is cheap. This study is about the part it didn't cover — whether the people running those Macs stay. Today the base reward is their paycheck, so the floor's design decides supply: ration a fixed budget and it's stable; withdraw it on a calendar and it cliffs; pay for retention directly and you hold more supply per dollar than either.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap-wide">
+    <div class="flinks">
+      <a href="findings.html">Full findings note →</a>
+      <a href="economic-model.html">The model, formalized →</a>
+      <a href="sim/">Interactive simulator →</a>
+      <a href="design.html">Simulation design →</a>
+      <a href="https://darkbloom.dev">darkbloom.dev ↗</a>
+    </div>
+    <p class="byline">By <strong>Ömer Demirel</strong> — <a href="mailto:omer@progfi.xyz">omer@progfi.xyz</a> · <a href="https://x.com/demirelo">@demirelo</a></p>
+    <p class="disc">Independent analysis, 2026-07-02. Not affiliated with, endorsed by, or using any confidential information from Darkbloom, Eigen Labs, or Layr Labs. Built entirely from public data — the darkbloom.dev site and earnings calculator, the <code>api.darkbloom.dev/v1/*</code> public endpoints (retrieved 2026-07-02, plus an archived 2026-04-21 snapshot via web.archive.org), and the <em>Layr-Labs/d-inference</em> paper (Naik, Eigen Labs, Apr 2026). Provider-earnings figures are reproduced exactly from the published calculator; all network dynamics are labeled modeling assumptions and swept in the open-source repository. Every figure on this page is reproducible from a config in that repo.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Darkbloom provider-market simulation — design</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#0c0c0f;--panel:#141419;--panel-2:#1b1b22;--line:#26262f;--line-2:#33333f;--ink:#f4f4f6;--mute:#9a9aa8;--mute-2:#6c6c7a;--bloom:#a98bff;--bloom-soft:#6d54c9;--good:#4ac07f;--warn:#ffb454;--bad:#ff6b6b;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;--sans:"Inter",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.65;letter-spacing:-0.011em}
+.doc{max-width:820px;margin:0 auto;padding:40px 24px 80px}
+.topbar{max-width:820px;margin:0 auto;padding:18px 24px 0}
+.topbar a{font-family:var(--mono);font-size:12px;color:var(--mute);text-decoration:none}.topbar a:hover{color:var(--bloom)}
+a{color:var(--bloom);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.1;letter-spacing:-0.03em;margin:6px 0 18px}
+h2{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:38px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:16.5px;font-weight:600;margin:26px 0 4px}
+h4{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--mute);margin:22px 0 4px}
+p{margin:13px 0}em{color:var(--mute)}strong{font-weight:600;color:#fff}
+code{font-family:var(--mono);font-size:13px;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#cfc4ff}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink);font-size:12.5px;line-height:1.5}
+blockquote{border-left:2px solid var(--bloom);margin:18px 0;padding:2px 0 2px 18px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:20px 0;display:block;overflow-x:auto}
+th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--mute-2);font-weight:500}
+ul,ol{padding-left:22px}li{margin:6px 0}hr{border:none;border-top:1px solid var(--line);margin:28px 0}
+</style></head>
+<body><div class="topbar"><a href="./">&larr; back to the explainer</a></div><div class="doc"><h1 id="simulation-design-darkbloom-provider-market">Simulation design — Darkbloom provider market</h1>
+<p><em>Phase 2. Reads from <code>economic-model.md</code> (the published model + assumption ledger). Every published
+number is imported verbatim; every <code>[assumed]</code> quantity below is a swept parameter.</em></p>
+<h2 id="0-thesis-the-sim-must-test">0. Thesis the sim must test</h2>
+<blockquote>
+<p>Darkbloom retains providers today largely via a <strong>fixed-budget base-reward floor</strong> (live demand reads
+~0.6–3% of the advertised 80% utilization — <code>token_budget_utilization ≈ 0.6%</code> on the budget field,
+~3% throughput-implied — so the floor is ~70–92% of a compliant provider's take-home). The floor
+<strong>tapers as the network grows</strong>. A fixed budget rationed across a growing population finds an
+equilibrium; but if the budget is instead withdrawn on a <em>calendar schedule</em> that outruns organic
+demand growth, compliant supply <strong>churns before usage revenue replaces the subsidy</strong> — a churn cliff.
+Where is it, and what reward curve avoids it without spending more?</p>
+</blockquote>
+<h2 id="1-time-structure-two-timescales">1. Time structure — two timescales</h2>
+<ul>
+<li><strong>Outer loop: months</strong> <code>t = 0 … T</code> (default T=36). Rewards, uptime, taper, entry/exit are monthly
+  (matches: base reward is $/month, uptime is "≥90% of the month", taper is "as the network grows").</li>
+<li><strong>Within-month: demand realization.</strong> We do not simulate every second. Monthly aggregate token demand
+  <code>D_t</code> is allocated across providers to yield a realized per-provider utilization <code>u_i,t ∈ [0,1]</code>
+  (their calculator's fixed <code>u=0.8</code> becomes an <em>emergent outcome</em> here). A peak-to-mean factor <code>φ</code> gives a
+  latency/queueing proxy (peak demand vs capacity). Labeled a proxy, not a discrete-event queue.</li>
+</ul>
+<p>Deterministic: one <code>numpy.random.Generator(seed)</code> per run; seed in config; sweeps vary seed for CIs.</p>
+<h2 id="2-provider-agents">2. Provider agents</h2>
+<p>Heterogeneous population drawn from the <strong>live <code>MAC_CONFIGS</code> + <code>/v1/stats</code> mix</strong> (US-heavy geography,
+329-machine chip/RAM distribution as the empirical prior). Each agent <code>i</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Source</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chip, RAM tier, bandwidth <code>B_i</code>, <code>W_idle,i</code>, <code>W_infer,i</code></td>
+<td><code>MAC_CONFIGS</code> <code>[published]</code></td>
+<td>fixes throughput + electricity</td>
+</tr>
+<tr>
+<td>electricity <code>P_elec,i</code></td>
+<td>empirical country mix (<code>/v1/stats</code>) × regional $/kWh <code>[assumed dist]</code></td>
+<td>US .15 / EU .25–.35 / etc.</td>
+</tr>
+<tr>
+<td>uptime behavior <code>U_i</code></td>
+<td><code>[assumed dist]</code> — always-on cluster (≈24/7) vs laptop-intermittent (below the 0.9 cliff)</td>
+<td>drives <code>a(U_i)</code></td>
+</tr>
+<tr>
+<td>code-attestable?</td>
+<td>Bernoulli, base rate 92% <code>[from /v1/stats]</code></td>
+<td>headless/login-screen ⇒ no private traffic (§2)</td>
+</tr>
+<tr>
+<td>opportunity threshold <code>θ_i</code></td>
+<td><code>[assumed dist]</code> — hobbyist (low) → cost-sensitive (high)</td>
+<td>reservation net $/mo to keep running</td>
+</tr>
+<tr>
+<td>belief <code>Ê_i,t[net]</code></td>
+<td>adaptive: initial anchor = calculator display; updates toward realized trailing mean</td>
+<td>models "saw $197, earns $16" disappointment</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Entry rule:</strong> a non-participating potential provider enters at month <code>t</code> if <code>Ê_i,t[net] &gt; θ_i</code>
+(with entry friction / probability to smooth). <strong>Churn rule:</strong> an active provider exits if realized net
+<code>&lt; θ_exit,i</code> for <code>k</code> consecutive months (<code>k</code>, <code>θ_exit</code> swept; default k=2).</p>
+<p>Assigned model = the coordinator's "most profitable model that fits RAM" (matches calculator's
+auto-select). Capacity per provider for its model <code>m</code>:
+<code>C_i = (B_i / p_active,m)·η_single·κ</code> output tok/s (peak, batched). Max monthly output tokens
+<code>Q_i = C_i · 3600 · 30 · U_i</code>.</p>
+<h2 id="3-demand-process">3. Demand process</h2>
+<p>Aggregate monthly <strong>output-token</strong> demand per model <code>m</code>:
+<code>D_{m,t} = D_{m,0} · g(t) · seasonal</code>, <code>[assumed — scenario-swept, this is the biggest unknown]</code>.</p>
+<ul>
+<li><code>D_{m,0}</code>: anchored so month-0 system utilization matches the live <code>token_budget_utilization ≈ 0.6%</code>
+  against month-0 capacity (so the sim <em>starts where the real network is</em>). This is the base case;
+  cliff-boundary sensitivity to the anchor (0.6% / 2% / 6%) is reported in <code>results/sweeps/anchor.json</code>.</li>
+<li><code>g(t)</code>: growth trajectory — sweep {flat, linear, exponential @ {5,10,20,40}%/mo, S-curve}.</li>
+<li>Input tokens = <code>ρ · output</code>, <code>ρ=3.5</code> <code>[published]</code>. Revenue uses published per-token prices.</li>
+<li><code>φ</code> peak/mean (default 2.5) → latency proxy only.</li>
+</ul>
+<h2 id="4-coordinator">4. Coordinator</h2>
+<ol>
+<li><strong>Eligibility gate</strong> <code>[published §8.4/8.5]</code>: attested + code-attested (for private text) + memory-fit +
+   status online. Non-code-attested machines are excluded from private-text demand.</li>
+<li><strong>Allocation</strong> of <code>D_{m,t}</code> across eligible providers of model <code>m</code>. Two selectable modes:
+   - <code>uniform</code>: system utilization <code>U_sys = min(1, D_m/ΣQ)</code>, every serving provider gets <code>u_i = U_sys</code>.
+   - <code>merit</code> (default, faithful to the latency-min scheduler §8.6): fastest/lowest-cost machines fill
+     first (merit order by <code>C_i</code>), so fast machines run hotter — tests whether slow/low-tier machines
+     get starved of usage and lean harder on the floor.</li>
+<li><strong>Usage payout</strong> = provider keeps 100% of <code>revenue_i</code> (alpha) <code>[published]</code>.</li>
+<li><strong>Base-reward distribution</strong> — the mechanism under study:
+   - Compute demanded floor <code>Φ_t = Σ_{i: attested, U_i≥0.9} F(tier_i)·a(U_i)</code>.
+   - Apply taper (see §5) to respect fixed budget <code>B_floor</code>.
+   - <code>Floor_i = F(tier_i)·a(U_i)·τ_t</code>.</li>
+<li><strong>Accounting invariants</strong> (asserted every month, see §7):
+   developer spend billed <code>= Σ_i revenue_i</code>; <code>Σ_i Floor_i ≤ B_floor</code>; <code>U_i&lt;0.9 ⇒ Floor_i=0</code>.</li>
+</ol>
+<h2 id="5-taper-schedules-compare-23-their-real-rule-is-unpublished">5. Taper schedules (compare 2–3; their real rule is unpublished)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Name</th>
+<th>Rule</th>
+<th>Character</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td><strong>Budget-clearing</strong> (baseline, most faithful)</td>
+<td><code>τ_t = min(1, B_floor / Φ_t)</code></td>
+<td>per-machine floor falls as N grows; endogenous cliff</td>
+</tr>
+<tr>
+<td>T2</td>
+<td><strong>Scheduled decay</strong></td>
+<td><code>τ_t = max(τ_min, (1−δ)^t)</code></td>
+<td>exogenous "taper rate" slider <code>δ</code>; the HTML sim's headline knob</td>
+</tr>
+<tr>
+<td>T3</td>
+<td><strong>Demand-indexed top-up</strong> (our proposed FIX)</td>
+<td>floor tops each compliant provider up toward target net <code>θ*</code>, funded from the same <code>B_floor</code>, spent only where usage falls short; recedes as usage grows</td>
+<td>see §6</td>
+</tr>
+</tbody>
+</table>
+<p><code>B_floor</code> <code>[assumed]</code>: swept; a natural anchor is "month-0 floor at τ=1 for the live population."</p>
+<h2 id="6-mechanism-fix-experiment-d-demand-indexed-retention-floor">6. Mechanism fix (Experiment d) — demand-indexed retention floor</h2>
+<p>Instead of paying <code>F(tier)·a(U)</code> flat and tapering it blindly, allocate the <em>same fixed budget</em> as a
+<strong>top-up toward a stable target net</strong> <code>θ*</code> (e.g. the median provider's opportunity cost), prioritized to
+compliant providers whose usage revenue is short:</p>
+<pre><code>need_i = max(0, θ* − usageNet_i)              # only underwater-vs-target machines
+Floor_i = need_i · min(1, B_floor / Σ_j need_j)   # pro-rata within budget, uptime-gated
+</code></pre>
+<ul>
+<li><strong>Stated property (to prove if cheap, else simulate):</strong> under T3 with fixed <code>B_floor</code>, a compliant
+  provider's <em>total net</em> is monotone non-decreasing in its usage revenue and bounded below by
+  <code>min(θ*, budget-rationed share)</code>; crucially the subsidy <strong>auto-recedes</strong> as usage grows (need→0), so
+  the same budget stretches further and the churn cliff under demand growth is delayed relative to T1/T2.
+  Contrast: T1 pays high-tier always-on machines the full floor even when their usage already clears <code>θ</code>,
+  wasting budget that T3 redirects to marginal machines. We report the <em>retention-per-subsidy-dollar</em>.</li>
+<li>Optional add-on: <strong>uptime-streak bonus</strong> (reward consecutive compliant months) to counter the 90% cliff
+  without lowering the bar — tested as a variant.</li>
+</ul>
+<h2 id="7-metrics-outputs">7. Metrics &amp; outputs</h2>
+<p>Per month, per run: <code>N_active</code>, <code>N_compliant</code> (≥0.9 uptime), supply capacity by tier, churn rate,
+mean/median net by tier, <code>$/hr</code> net by tier vs electricity, subsidy spend <code>ΣFloor</code> and <code>τ_t</code>,
+<code>U_sys</code>, served fraction, peak-coverage (latency proxy), demand vs capacity.</p>
+<p>Headline derived outputs:
+- <strong>Churn cliff</strong>: smallest taper speed / largest budget-decay at which <code>N_compliant</code> (or capacity) falls
+  below demand-required level before month T.
+- <strong>Retention phase diagram</strong>: (taper speed δ) × (demand growth g) → {stable, cliff, collapse}.
+- <strong>Subsidy efficiency</strong>: retained-provider-months per $ of floor, T1 vs T2 vs T3.</p>
+<p>Exports: one JSON per run to <code>results/</code>; sweep aggregates to <code>results/sweeps/*.json</code>; the HTML sim loads
+a small precomputed grid.</p>
+<h2 id="8-experiments">8. Experiments</h2>
+<ul>
+<li><strong>(a) Tier equilibrium</strong> under electricity-price distributions (which tiers are net-positive on usage
+  alone vs floor-dependent, by region).</li>
+<li><strong>(b) Taper × demand-growth grid</strong> → retention phase diagram <em>(headline finding)</em>.</li>
+<li><strong>(c) Adverse selection</strong>: do low-uptime / non-attested machines cluster where the binding constraint
+  is slackest? Measure correlation of retained population's uptime vs the floor cliff.</li>
+<li><strong>(d) Mechanism fix</strong>: T3 (and streak-bonus variant) vs T1/T2 at equal budget — cliff delay + subsidy
+  efficiency.</li>
+<li><strong>(e) Behavioral robustness</strong>: perturb the assumed entry/exit parameters (adoption rate, θ mixture,
+  churn lag, budget anchor) around the headline cell → is the collapse/cliff classification robust, and
+  how wide is the retention band? (<code>results/sweeps/behavioral.json</code>.)</li>
+<li><strong>(f) Ramp-then-stall</strong>: the historically-motivated case. The Apr-21 archived <code>/v1/stats</code> vs the live
+  one shows demand on an alpha ramp (rate ×343 in 72 days, providers +28%/mo). Ramp demand +30%/mo from
+  the 3% anchor for m months, then flat, under an 8%/mo calendar taper vs a fixed budget → how long must
+  the ramp run for a calendar taper to be safe? (<code>results/sweeps/stall.json</code>.)</li>
+</ul>
+<h2 id="9-engineering-bar">9. Engineering bar</h2>
+<ul>
+<li>Python, <code>numpy</code> (+ <code>pandas</code> only for aggregation). No heavy deps. Deterministic seeds.</li>
+<li><code>configs/*.yaml</code> drive scenarios; <code>src/</code> holds the model; sweeps via <code>multiprocessing.Pool</code>.</li>
+<li><strong>Unit tests</strong> (<code>tests/</code>), all must pass before sweeping:
+  1. <code>test_calibration</code>: 48GB M4 Max Gemma 4 26B @ $0.15 → $196.8 ± $0.5 (matches site $197).
+  2. <code>test_revenue_conservation</code>: developer spend billed == Σ provider usage payouts (to float tol).
+  3. <code>test_budget_cap</code>: <code>ΣFloor_t ≤ B_floor</code> every month, all schedules.
+  4. <code>test_uptime_cliff</code>: <code>U&lt;0.9 ⇒ Floor=0</code>; <code>a(U)</code> linear 0→1 on [0.9,1.0].
+  5. <code>test_determinism</code>: same seed → identical trajectory.</li>
+<li>Sanity gate: run <code>test_calibration</code> first; if it fails, the model is miscalibrated — fix before sweeping.</li>
+</ul>
+<h2 id="10-module-plan">10. Module plan</h2>
+<pre><code>src/
+  agents.py       # provider population sampling from MAC_CONFIGS + live mix
+  economics.py    # PORT of earn-calculator.js §1: throughput, revenue, elec, floor, availFromUptime
+  taper.py        # T1/T2/T3 schedules
+  coordinator.py  # eligibility, allocation (uniform|merit), payouts, budget/taper application
+  demand.py       # demand process g(t), seasonal, anchoring to token_budget_utilization
+  market.py       # monthly loop: demand→allocate→pay→entry/exit→metrics
+  metrics.py      # churn cliff, phase-diagram classification, subsidy efficiency
+  config.py       # dataclasses + YAML load
+  run.py          # single run → results/&lt;name&gt;.json
+  sweep.py        # multiprocessing grid → results/sweeps/*.json
+tests/            # the 5 tests above
+configs/          # baseline.yaml + experiment configs
+</code></pre>
+<p><em>Next: implement <code>economics.py</code> first and pass <code>test_calibration</code> (the calibration gate) before anything else.</em></p></div></body></html>

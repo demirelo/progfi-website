@@ -1,0 +1,313 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Darkbloom base-reward taper — findings</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#0c0c0f;--panel:#141419;--panel-2:#1b1b22;--line:#26262f;--line-2:#33333f;--ink:#f4f4f6;--mute:#9a9aa8;--mute-2:#6c6c7a;--bloom:#a98bff;--bloom-soft:#6d54c9;--good:#4ac07f;--warn:#ffb454;--bad:#ff6b6b;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;--sans:"Inter",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.65;letter-spacing:-0.011em}
+.doc{max-width:820px;margin:0 auto;padding:40px 24px 80px}
+.topbar{max-width:820px;margin:0 auto;padding:18px 24px 0}
+.topbar a{font-family:var(--mono);font-size:12px;color:var(--mute);text-decoration:none}.topbar a:hover{color:var(--bloom)}
+a{color:var(--bloom);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.1;letter-spacing:-0.03em;margin:6px 0 18px}
+h2{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:38px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:16.5px;font-weight:600;margin:26px 0 4px}
+h4{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--mute);margin:22px 0 4px}
+p{margin:13px 0}em{color:var(--mute)}strong{font-weight:600;color:#fff}
+code{font-family:var(--mono);font-size:13px;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#cfc4ff}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink);font-size:12.5px;line-height:1.5}
+blockquote{border-left:2px solid var(--bloom);margin:18px 0;padding:2px 0 2px 18px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:20px 0;display:block;overflow-x:auto}
+th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--mute-2);font-weight:500}
+ul,ol{padding-left:22px}li{margin:6px 0}hr{border:none;border-top:1px solid var(--line);margin:28px 0}
+</style></head>
+<body><div class="topbar"><a href="./">&larr; back to the explainer</a></div><div class="doc"><h1 id="darkblooms-base-reward-is-most-of-a-providers-take-home-today-so-how-the-floor-tapers-decides-supply">Darkbloom's base reward is most of a provider's take-home today — so how the floor tapers decides supply</h1>
+<p><em>Independent analysis, 2026-07-02. An agent-based simulation of the Darkbloom provider market,
+calibrated to the published tier rewards and earnings calculator. Interactive simulator and full
+reproducible source in this repo. Not affiliated with Darkbloom / Eigen Labs; built only from public
+data.</em></p>
+<h2 id="the-finding">The finding</h2>
+<p><strong>At the network's current demand, the base-reward floor is the majority of a compliant provider's
+take-home — so the subsidy's design, not usage, is what decides whether supply stays.</strong> The published
+calculator advertises <strong>$197/mo</strong> for the reference machine (48 GB M4 Max, Gemma 4 26B, $0.15/kWh)
+<em>at its assumed 80% utilization</em>. The live network runs far below that. How far is genuinely ambiguous
+in the public telemetry, and it is worth being precise about the range:</p>
+<ul>
+<li><code>api.darkbloom.dev/v1/stats</code> reports <code>token_budget_utilization ≈ 0.6%</code>.</li>
+<li>The same endpoint's 30-minute throughput series shows ~2,770 completion tok/s, which is ~3% of the
+  fleet's batched decode capacity (its <code>utilization</code>/<code>warm_utilization</code> fields report the <em>hottest</em>
+  model at/above saturation — the network is supply-limited on <code>gemma-4-26b-8bit</code>, not demand-saturated
+  overall).</li>
+</ul>
+<p>Read the demand level anywhere in that <strong>~0.6–3% band</strong> and re-run the <em>same published formula</em>: a
+compliant reference machine earns <strong>~$1–7/mo of usage income against its $16 floor — the floor is
+70–92% of take-home</strong>, versus 8% at the advertised 80% utilization. Either reading lands in the same
+place: right now the base reward, not inference revenue, is almost the entire signal a compliant
+provider sees. (Our engine reproduces the $197 case to the cent: 262.1 tok/s, $183.41 revenue,
+−$2.59 electricity, +$16.00 floor — see <code>economic-model.md</code>.)</p>
+<p>The site states the floor is paid "up to a fixed monthly budget … and they taper as the network
+grows." <strong>That fixed-budget rule — ration one constant budget across the compliant population — is the
+schedule most faithful to their own words, and in our model it never cliffs.</strong> As the population grows,
+the per-machine floor falls until entry stops at the marginal provider's opportunity cost; the network
+finds an equilibrium rather than collapsing.</p>
+<p><strong>The risk is specific to a different design: withdrawing the budget on a <em>calendar</em></strong> — a scheduled
+taper of δ per month — which drives the dollar level down on a fixed timeline, <strong>blind to whether
+demand has arrived to replace it.</strong> Because a compliant provider is almost entirely floor-funded today,
+a calendar taper of ≥ ~4%/mo at flat demand collapses compliant supply. <strong>The taper schedule is
+unpublished, so this is a conditional finding:</strong> if the floor is ever withdrawn on a schedule rather
+than rationed within a fixed budget, this note is where it breaks — and a need-based floor holds more
+supply per dollar than either design.</p>
+<h2 id="the-phase-diagram">The phase diagram</h2>
+<p>Compliant supply (machines online ≥ 90% of the month) retained at 36 months, over taper rate × demand
+growth, anchored to the <strong>live 0.6% demand reading</strong> (the low, most floor-dependent end of the band
+above). Mean of 3 seeds; full grid + trajectories in <code>results/sweeps/phase.json</code>.</p>
+<pre><code> taper↓  demand→   0%    2%    5%    8%   12%   18%   25%
+   0%/mo          0.99  1.00  1.00  1.00  1.00  1.00  1.00
+   2%/mo          0.67  0.71  0.76  0.83  0.99  1.00  1.00
+   4%/mo          0.46  0.49  0.55  0.66  0.82  1.00  1.00
+   8%/mo          0.25  0.29  0.39  0.52  0.74  1.00  1.00
+  16%/mo          0.20  0.26  0.36  0.52  0.72  1.00  1.00
+</code></pre>
+<ol>
+<li><strong>A fixed budget never cliffs</strong> (top row, stable at every demand rate). The taper that happens
+   <em>endogenously</em> — a fixed budget split across a growing compliant population — is self-limiting:
+   entry stops when the rationed floor drops to the marginal provider's opportunity cost. It finds an
+   equilibrium; it does not collapse. This is the schedule matching the site's own "fixed monthly
+   budget" language.</li>
+<li><strong>A calendar taper cliffs, and the safe boundary is a demand-growth diagonal.</strong> By the sim's own
+   classification (stable = retain ≥ 85% with no ≥ 40% mid-window drawdown), stability requires demand
+   growth of <strong>12–25%/mo across the swept tapers</strong> — about <strong>6× the taper rate at a slow 2%/mo taper,
+   falling toward ~2× at an 8–12%/mo taper</strong>, and unreached below a 25%/mo growth ceiling for tapers
+   ≥ 16%/mo. A useful rule of thumb: at low taper rates you need <em>far</em> more growth than the taper
+   itself; a 2%/mo taper is not stable until ~12%/mo demand growth.</li>
+<li><strong>The danger zone is exactly where the network sits today</strong> — flat/low demand, where any calendar
+   taper ≥ ~4%/mo cliffs or collapses supply before usage can replace it.</li>
+</ol>
+<p><strong>Anchor sensitivity (the honest caveat).</strong> The exact boundary depends on the demand anchor, which is
+an assumption — and, as noted up top, the live telemetry admits a ~0.6–3% range. For an 8%/mo taper
+(<code>results/sweeps/anchor.json</code>):</p>
+<table>
+<thead>
+<tr>
+<th>month-0 demand reading</th>
+<th>flat</th>
+<th>5%</th>
+<th>8%</th>
+<th>12%</th>
+<th>18% growth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0.6% (budget field)</strong></td>
+<td>0.25 · collapse</td>
+<td>0.39</td>
+<td>0.52</td>
+<td>0.74</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td><strong>3% (throughput-implied)</strong></td>
+<td>0.35 · cliff</td>
+<td>0.56</td>
+<td>0.76</td>
+<td>1.00</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>6%</td>
+<td>0.41 · cliff</td>
+<td>0.66</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>We use the live 0.6% budget reading as the base case; a network already at higher realized demand is
+more forgiving — the flat-demand outcome softens from <em>collapse</em> to <em>cliff</em>, not to <em>safe</em>. The
+qualitative result (fixed budget stable, a calendar taper cliffs at low demand, boundary is a
+demand-growth diagonal) holds across the range.</p>
+<p><strong>Where the network actually is on this diagram (historical data).</strong> An archived copy of the same
+<code>/v1/stats</code> endpoint from <strong>2026-04-21</strong> (web.archive.org; <code>notes/api-stats-2026-04-21.json</code>) gives a
+second point 72 days back: <strong>182 providers and 13.7M lifetime completion tokens then, vs 328 providers
+and 2.66B now.</strong> Supply has grown <strong>+28%/mo</strong>; the demand <em>rate</em> grew <strong>×343 (doubling ~every 9 days)</strong>
+off a near-zero base, taking utilization from 0.02% to ~3%. So the observed trajectory is an alpha
+ramp far above every growth column in the diagram — "flat demand" is a stress case, not the present.
+That reframes the risk precisely: <strong>the danger is not today's growth, it is a calendar taper that
+keeps cutting after the ramp stalls.</strong> We simulate that directly (<code>results/sweeps/stall.json</code>):
+demand at the 3% anchor ramping <strong>+30%/mo for m months, then flat</strong>, under an 8%/mo calendar taper:</p>
+<table>
+<thead>
+<tr>
+<th>ramp stalls after</th>
+<th>m=0</th>
+<th>2 mo</th>
+<th>4 mo</th>
+<th>6 mo</th>
+<th>9 mo</th>
+<th>12 mo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>8%/mo calendar taper</strong></td>
+<td>0.35 · cliff</td>
+<td>0.42 · cliff</td>
+<td>0.51 · cliff</td>
+<td>0.58 · cliff</td>
+<td>0.70 · erosion</td>
+<td>0.87 · erosion</td>
+</tr>
+<tr>
+<td><strong>fixed budget (control)</strong></td>
+<td>0.96 · stable</td>
+<td>0.98 · stable</td>
+<td>0.98 · stable</td>
+<td>0.97 · stable</td>
+<td>0.97 · stable</td>
+<td>0.97 · stable</td>
+</tr>
+</tbody>
+</table>
+<p>A calendar taper is a bet that the alpha ramp runs uninterrupted for another year; if it pauses within
+~6 months, supply cliffs anyway. The fixed budget doesn't care when the ramp stops. Growth is the
+strongest argument <em>for</em> the fixed-budget design, not against the concern.</p>
+<p><strong>Adverse selection.</strong> Under the latency-minimizing scheduler (paper §8.6) usage routes to the fastest
+machines first, so a taper preferentially strands the compliant, floor-dependent tail. In a
+10%/mo-taper stress run active supply falls <strong>646 → 177</strong>, and ~<strong>24% of the survivors are
+non-compliant</strong> (uptime &lt; 90%, earning no floor) — the taper cuts loose exactly the always-on machines
+that were serving, while low-uptime freeriders who never counted on the floor are unaffected
+(<code>results/sweeps/adverse.json</code>).</p>
+<h2 id="the-mechanism-a-need-based-retention-floor">The mechanism: a need-based retention floor</h2>
+<p>If the floor's job is retention, pay for retention directly. Replace the flat per-tier floor with a
+<strong>need-based top-up under the same fixed monthly budget</strong> — no calendar decay, no budget recession:</p>
+<pre><code>top-up_i = max(0, target_net − usage_net_i)          # only providers short of the target net
+floor_i  = top-up_i · min(1, Budget / Σ_j top-up_j)   # rationed within the fixed budget, uptime-gated
+</code></pre>
+<p>Compared at equal starting budget, by demand regime (<code>results/sweeps/mechanism.json</code>):</p>
+<table>
+<thead>
+<tr>
+<th>demand</th>
+<th>calendar taper (8%)</th>
+<th>constant flat floor</th>
+<th><strong>need-based retention floor</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>flat (today)</strong></td>
+<td>161 · collapse · $80k</td>
+<td>648 · stable · $242k</td>
+<td><strong>752 · stable · $242k</strong></td>
+</tr>
+<tr>
+<td>+5%/mo</td>
+<td>258 · cliff · $80k</td>
+<td>689 · stable · $242k</td>
+<td><strong>787 · stable · $242k</strong></td>
+</tr>
+<tr>
+<td>+10%/mo</td>
+<td>404 · cliff · $80k</td>
+<td>758 · stable · $242k</td>
+<td><strong>863 · stable · $242k</strong></td>
+</tr>
+<tr>
+<td>+20%/mo</td>
+<td>1197 · stable · $80k</td>
+<td>1314 · stable · $242k</td>
+<td><strong>1455 · stable · $240k</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>It holds more supply per dollar in every regime, at the same spend.</strong> The calendar taper
+  under-spends because it withdraws budget ($80k over 3 yr) and cliffs at low demand; the flat floor
+  and the retention floor both hold the full ~$242k budget, but the retention floor distributes it
+  better — <strong>+16% more compliant machines than the flat floor at today's flat demand</strong> (752 vs 648),
+  and +11–14% as demand grows, by not overpaying high-tier machines whose usage already clears the
+  target and redirecting that money to marginal ones. Unlike a calendar taper, it never withdraws money
+  faster than demand replaces it — no cliff, no schedule to guess.</li>
+<li><strong>Honest scope: "supply" here is compliant machine <em>count</em>.</strong> Capacity-weighted (output tok/s), the
+  retention floor and the flat floor are within a few percent — the extra machines it retains are
+  lower-memory tiers, and because each top-up is capped at the target net it trims pay to the largest
+  machines (a 512 GB machine's $40 tier floor recedes toward the $30 target). It buys redundancy and
+  geographic spread at equal capacity and equal spend; if the objective is peak serving throughput
+  rather than node count, it is roughly a wash.</li>
+<li><strong>Honest weak spot: incentive design.</strong> Because the top-up rises as a provider's <em>own</em> usage falls,
+  under a slack budget it is a marginal subsidy to <em>not</em> serve, and it favors minimum-spec always-on
+  machines over fast ones. A real deployment needs a guard — e.g. cap each provider's top-up at its
+  tier floor (never pay a small idle machine more than a large one), or keep part of the tier reward
+  unconditional. The simulation routes usage by merit and treats it as exogenous, so providers can't
+  throttle in-model; the +16% assumes non-strategic providers, and closing the gaming surface is a
+  design question, not a simulated result.</li>
+</ul>
+<h2 id="what-is-published-vs-assumed">What is published vs. assumed</h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Earnings engine (throughput, revenue, electricity, floor, 90% uptime ramp)</td>
+<td><strong>Published</strong> — exact port of <code>earn-calculator.js</code>; reproduces $197/mo</td>
+</tr>
+<tr>
+<td>Tier rewards $10–$40/mo, token prices, model catalog, 4× batching, 80% util assumption</td>
+<td><strong>Published</strong> (site + <code>/v1/{pricing,models/catalog}</code>)</td>
+</tr>
+<tr>
+<td>Live network: 329 providers, 92% code-attested, <code>token_budget_utilization ≈ 0.6%</code></td>
+<td><strong>Published</strong> (<code>/v1/stats</code>, 2026-07-02)</td>
+</tr>
+<tr>
+<td>Meaning of <code>token_budget_utilization</code> as the demand level</td>
+<td><strong>Interpreted</strong> — the value is published; equating it with the calculator's utilization <code>u</code> is our reading (throughput implies ~3%; we sweep the range)</td>
+</tr>
+<tr>
+<td>Floor budget size, <strong>taper schedule</strong></td>
+<td><strong>Unpublished</strong> — budget anchored to fund ~329 machines; taper parameterized and swept</td>
+</tr>
+<tr>
+<td>Historical trajectory: 182→328 providers, demand rate ×343, Apr 21 → Jul 2</td>
+<td><strong>Published</strong> (archived <code>/v1/stats</code> via web.archive.org + live pull)</td>
+</tr>
+<tr>
+<td>Demand level/growth, provider entry/exit thresholds, uptime &amp; electricity distributions</td>
+<td><strong>Assumed</strong> — swept openly (<code>results/sweeps/{phase,anchor,behavioral,stall}.json</code>); growth prior informed by the historical anchors</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Method caveats (disclosed):</strong>
+- <em>Demand anchor.</em> The live telemetry is ambiguous (0.6% budget-utilization field vs ~3%
+  throughput-implied); we take 0.6% as the base case and report 2%/6% sensitivity above. The
+  floor-majority and taper-cliff results hold across the band.
+- <em>Burn-in.</em> Reported trajectories begin after a 24-month burn-in that equilibrates the seeded
+  population. The over-seeded month-0 set settles ~29% below its starting size (a ~47% peak-to-trough
+  dip mid-burn-in) before the recorded window — a seeding artifact, independent of the reward rule and
+  excluded from reported drawdowns; the taper cliff occurs <em>inside</em> the recorded window regardless.
+- <em>Re-entry.</em> Exited providers can re-enter without a switching cost when the economics turn positive
+  again. This flatters the recovery in the high-growth "stable" cells (real churn is stickier); under
+  permanent exit those cells would retain less and some would classify as cliff. The low-demand cliff
+  finding is unaffected — it strengthens without re-entry.
+- <em>Entrant expectations.</em> Entrants are credited at system-average utilization, which over-credits
+  marginal entrants under merit routing and biases equilibrium size upward; it moves levels more than
+  the collapse/cliff classification, but is not zero on the borderline cells.
+- <em>Behavioral parameters.</em> Entry/exit thresholds, adoption rate, and churn lag are assumed and swept
+  (<code>results/sweeps/behavioral.json</code>): the collapse/cliff classification of the headline cell is robust
+  across the swept range, but the exact retention figure moves ~±⅓ (0.19–0.55 for the 8%/flat cell).
+- What ultimately governs retention is the <em>dollar level reaching the marginal provider</em>, not the label
+  on the schedule — which is why the fixed budget (stable) and the calendar taper (cliffs) diverge
+  under the very same rationing rule.
+- Deterministic seeds; 3-seed means; 5 accounting-identity unit tests (calibration, revenue
+  conservation, budget cap, uptime cliff, determinism) pass. Every number is reproducible from a config
+  in this repo.</p>
+<p><strong>Bottom line:</strong> the d-inference paper (§13) establishes that inference on a Mac is cheap; it does not
+address whether provider <em>supply persists</em> as the subsidy changes. Today the base reward is most of a
+compliant provider's take-home, so the floor's design — not usage — decides supply. The fixed-budget
+rule the site describes is stable; a calendar-scheduled taper has a churn cliff at today's flat demand,
+located on a demand-growth diagonal; and a need-based retention floor holds ~16% more compliant
+machines per subsidy dollar than a flat floor, without a calendar guess.</p></div></body></html>

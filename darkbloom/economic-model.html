@@ -1,0 +1,533 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Darkbloom provider economics — the model, formalized</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#0c0c0f;--panel:#141419;--panel-2:#1b1b22;--line:#26262f;--line-2:#33333f;--ink:#f4f4f6;--mute:#9a9aa8;--mute-2:#6c6c7a;--bloom:#a98bff;--bloom-soft:#6d54c9;--good:#4ac07f;--warn:#ffb454;--bad:#ff6b6b;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;--sans:"Inter",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.65;letter-spacing:-0.011em}
+.doc{max-width:820px;margin:0 auto;padding:40px 24px 80px}
+.topbar{max-width:820px;margin:0 auto;padding:18px 24px 0}
+.topbar a{font-family:var(--mono);font-size:12px;color:var(--mute);text-decoration:none}.topbar a:hover{color:var(--bloom)}
+a{color:var(--bloom);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.1;letter-spacing:-0.03em;margin:6px 0 18px}
+h2{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:38px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:16.5px;font-weight:600;margin:26px 0 4px}
+h4{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--mute);margin:22px 0 4px}
+p{margin:13px 0}em{color:var(--mute)}strong{font-weight:600;color:#fff}
+code{font-family:var(--mono);font-size:13px;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#cfc4ff}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink);font-size:12.5px;line-height:1.5}
+blockquote{border-left:2px solid var(--bloom);margin:18px 0;padding:2px 0 2px 18px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:20px 0;display:block;overflow-x:auto}
+th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--mute-2);font-weight:500}
+ul,ol{padding-left:22px}li{margin:6px 0}hr{border:none;border-top:1px solid var(--line);margin:28px 0}
+</style></head>
+<body><div class="topbar"><a href="./">&larr; back to the explainer</a></div><div class="doc"><h1 id="darkbloom-provider-economics-their-model-formalized">Darkbloom provider economics — their model, formalized</h1>
+<p><em>Deliverable A (Phase 1). Compiled 2026-07-02. This document reconstructs Darkbloom's
+published provider-earnings model exactly, labels every input as <code>[published]</code> or <code>[assumed]</code>,
+confirms the calibration, records the live network state, and states the kill-criterion verdict.</em></p>
+<h2 id="sources-all-retrieved-2026-07-02">Sources (all retrieved 2026-07-02)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Source</th>
+<th>What it gave us</th>
+<th>Local copy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Layr-Labs/d-inference</code> — <em>Private Distributed Inference on Consumer Hardware</em>, G. Naik, Eigen Labs, Apr 2026 (17 pp.)</td>
+<td>Threat model, attestation, coordinator routing/cost function, §13 economic <strong>feasibility</strong> (marginal cost only)</td>
+<td><code>papers/dginf-private-inference.pdf</code>, <code>papers/paper-layout.txt</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>darkbloom.dev</code> landing + earn calculator (rendered)</td>
+<td>Base-reward tiers, disclaimer text, the live $197/mo decomposition</td>
+<td>scraped inline</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>darkbloom.dev/earn-calculator.js</code></td>
+<td><strong>The exact earnings formula</strong> (the operative model)</td>
+<td><code>notes/earn-calculator.js</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>api.darkbloom.dev/v1/pricing</code>, <code>/v1/models/catalog</code></td>
+<td>Live per-token prices, model catalog (RAM fit, size, arch)</td>
+<td><code>notes/api-pricing.json</code>, <code>notes/api-catalog.json</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>api.darkbloom.dev/v1/stats</code></td>
+<td><strong>Live network telemetry</strong> — provider count, attestation rate, demand vs budget, geography</td>
+<td><code>notes/api-stats.json</code> (09:13Z), <code>notes/api-stats-2026-07-02T1229Z.json</code> (12:29Z)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>api.darkbloom.dev/v1/stats</code> via web.archive.org, <strong>2026-04-21</strong></td>
+<td><strong>Historical anchor</strong> — the same endpoint 72 days earlier: 182 providers, 13.7M lifetime completion tokens</td>
+<td><code>notes/api-stats-2026-04-21.json</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="tldr-kill-criterion-verdict">TL;DR + kill-criterion verdict</h2>
+<p><strong>Build the sim.</strong> The kill criterion is <em>not</em> triggered.</p>
+<ul>
+<li>The <strong>paper</strong> contains no market design. Its only economics is §13 "Economic Feasibility Analysis":
+  a marginal-cost identity <code>C_local = P_elec/(R_tok·3600)·10⁶</code> and a cloud-vs-local unit-cost table
+  showing 6–32× advantage for MoE models. It proves inference is <em>technically feasible</em> and
+  <em>unit-cost competitive</em>. It says <strong>nothing</strong> about provider entry/exit, retention, the base-reward
+  budget, the taper schedule, churn, adverse selection, or supply equilibrium.</li>
+<li>The <strong>site/calculator</strong> publishes a clean per-provider <em>earnings</em> model (reconstructed exactly below,
+  reproduces their $197/mo to the cent) but the <strong>taper rule and floor budget are unpublished</strong>, and the
+  earnings display assumes a fixed <strong>80% utilization</strong> that the live network does not meet
+  (<code>token_budget_utilization ≈ 0.6%</code>, source 5). Their own disclaimer concedes every open question the
+  sim targets.</li>
+</ul>
+<p>So there is a real, non-strawman gap: <strong>does provider supply churn as the fixed reward budget tapers,
+before organic demand grows to replace the subsidy?</strong> Neither the paper nor the site answers it.</p>
+<hr />
+<h2 id="1-the-provider-earnings-model-operative-from-earn-calculatorjs">1. The provider earnings model (operative, from <code>earn-calculator.js</code>)</h2>
+<p>Accounting identity the calculator uses (its own header comment):</p>
+<blockquote>
+<p><code>total = usage + floor − electricity</code></p>
+</blockquote>
+<p>Per provider <em>i</em>, per month:</p>
+<pre><code>Total_i = UsageNet_i + Floor_i
+UsageNet_i = Revenue_i − Electricity_i
+</code></pre>
+<h3 id="11-throughput-bandwidth-bound-decode">1.1 Throughput (bandwidth-bound decode)</h3>
+<p>For a machine with unified-memory bandwidth <code>B</code> (GB/s) serving a model with active-parameter
+footprint <code>p_active</code> (GB/token):</p>
+<pre><code>s_single = (B / p_active) · η_single            single-stream decode, tok/s
+s_decode = s_single · κ · u                      effective served decode, tok/s
+</code></pre>
+<ul>
+<li><code>η_single = 0.6</code>  — sustained fraction of peak bandwidth for one decode stream  <code>[published: SINGLE_STREAM_EFFICIENCY]</code></li>
+<li><code>κ = 4</code>           — continuous-batching gain (quality-preserving; <em>not</em> the old 16× ceiling)  <code>[published: CONTINUOUS_BATCH_FACTOR]</code> — matches paper §"Concurrent requests per provider = 4"</li>
+<li><code>u = 0.8</code>         — assumed utilization (fraction of online time actively serving)  <code>[published: ASSUMED_UTILIZATION]</code></li>
+</ul>
+<p>The <code>s_decode</code> figure the site shows (e.g. 262.1 tok/s) already has <code>u</code> baked in.</p>
+<h3 id="12-revenue">1.2 Revenue</h3>
+<p>Prompt:completion token ratio is observed at 3.5:1 (calculator says "≈3.5:1 from /v1/stats"):</p>
+<pre><code>c_out = s_decode · 3600                          completion tokens / hr
+c_in  = c_out · ρ,   ρ = 3.5                      prompt tokens / hr    [published: PROMPT_TO_COMPLETION_RATIO]
+Revenue_hr = (c_out/10⁶)·P_out + (c_in/10⁶)·P_in     P in $/token
+Revenue    = Revenue_hr · 30H                    H = hours online / day
+</code></pre>
+<p>Provider keeps <strong>100% of inference revenue during the public alpha</strong> <code>[published]</code>.</p>
+<h3 id="13-electricity-marginal-utilization-scaled">1.3 Electricity (marginal, utilization-scaled)</h3>
+<pre><code>Electricity_hr = ((W_infer − W_idle)/1000) · P_elec · u
+Electricity    = Electricity_hr · 30H
+</code></pre>
+<p>Only the <strong>marginal</strong> watts over idle are charged, and only while serving (<code>× u</code>). <code>W_infer</code>, <code>W_idle</code>
+are per-chip <code>[published, MAC_CONFIGS table]</code>; <code>P_elec</code> is $/kWh <code>[user input; regional defaults published]</code>.</p>
+<h3 id="14-base-reward-floor-uptime-ramp-taper-the-mechanism-of-interest">1.4 Base-reward floor + uptime ramp + taper — the mechanism of interest</h3>
+<pre><code>Floor_i = F(tier_i) · a(U_i) · τ
+</code></pre>
+<ul>
+<li><code>F(tier)</code> — flat $/mo by verified unified-memory tier <code>[published]</code>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>24GB</th>
+<th>32GB</th>
+<th>48GB</th>
+<th>64GB</th>
+<th>96GB</th>
+<th>128GB</th>
+<th>192GB</th>
+<th>512GB</th>
+<th>&lt;24GB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F</code></td>
+<td>$10</td>
+<td>$12</td>
+<td>$16</td>
+<td>$18</td>
+<td>$22</td>
+<td>$26</td>
+<td>$30</td>
+<td>$40</td>
+<td>$0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>a(U)</code> — <strong>uptime availability ramp</strong>, a hard cliff at 90% <code>[published: availFromUptime, MIN_UPTIME_FOR_AVAIL=0.9]</code>:</li>
+</ul>
+<p><code>a(U) = clamp( (U − 0.9) / (1 − 0.9), 0, 1 )</code>
+  Below 90% monthly uptime the floor is <strong>zero</strong>. It ramps linearly to full only at 100% uptime.
+  In the calculator, <code>U = min(1, H/24)</code>, so a machine must be online ≳ 21.6 h/day to earn <em>any</em> floor,
+  and 24/7 to earn the full tier amount. <strong>Intermittent (laptop) machines get little or no floor.</strong></p>
+<ul>
+<li><code>τ</code> — <strong>taper multiplier</strong> <code>[published as a parameter, default τ=1; the actual schedule is UNPUBLISHED]</code>.
+  The calculator exposes <code>scaledFloorUSD(memGB, uptime, taper=1)</code>. The site disclaimer says the floor is
+  paid "up to a fixed monthly budget … and they taper as the network grows." So <code>τ</code> is the coordinator's
+  knob to keep total floor spend within a fixed budget <code>B_floor</code> as the attested population <code>N</code> grows.
+  <strong>This schedule is exactly what the sim parameterizes</strong> (see <code>design.md</code>); a natural budget-clearing form is</li>
+</ul>
+<p><code>τ = min( 1,  B_floor / Σ_i F(tier_i)·a(U_i) )        [our model of the unpublished rule]</code></p>
+<p>under which per-machine floor falls as more machines (especially high-tier, high-uptime ones) join.</p>
+<hr />
+<h2 id="2-coordinator-matching-constraints-from-paper-5-8">2. Coordinator / matching constraints (from paper §5, §8)</h2>
+<p>These bind the economics and must be respected by the sim:</p>
+<ul>
+<li><strong>Attestation gate</strong> <code>[published, §8.4]</code>: a provider is "Verified" only with a valid Secure Enclave
+  signature + MDM SecurityInfo (SIP/SecureBoot/ARV) + Apple MDA chain + continuous challenge-response +
+  <strong>APNs code-identity attestation</strong>. APNs code-attestation "requires a logged-in macOS GUI Aqua session";
+  headless / login-screen machines "cannot become code-attested … [and] are not routed private text
+  traffic once enforcement is enabled" <code>[published, §14]</code>. → a structural adverse-selection lever.</li>
+<li><strong>Routing gates</strong> <code>[published, §8.5]</code>: catalog membership (advertises an allowed build of the requested
+  model), memory-fit (insufficient-memory cooldown), error/circuit-breaker cooldowns, status ≠ offline/untrusted.</li>
+<li><strong>Scheduler</strong> <code>[published, §8.6]</code>: cost-minimizing on <em>estimated completion time</em>
+  <code>costMs = stateMs+queueMs+pendingMs+backlogMs+thisReqMs+healthMs</code>; near-ties broken by queue depth then
+  randomization. So demand routes to the lowest-latency eligible machine; there is no revenue-sharing across idle machines.</li>
+<li><strong>Batching cap</strong>: 4 concurrent requests per provider <code>[published, §"Concurrent requests per provider"]</code>.</li>
+<li><strong>Model catalog</strong> <code>[published, /v1/models/catalog]</code>, all MoE, small active params:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Arch</th>
+<th>Active</th>
+<th>min RAM</th>
+<th>Size</th>
+<th>Context</th>
+<th>Price in/out ($/M)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT-OSS 20B</td>
+<td>MoE</td>
+<td>3.6B</td>
+<td>24 GB</td>
+<td>12.1 GB</td>
+<td>128K</td>
+<td>$0.0145 / $0.070</td>
+</tr>
+<tr>
+<td>Gemma 4 26B (qat-4bit)</td>
+<td>MoE</td>
+<td>3.8B</td>
+<td>32 GB</td>
+<td>15.6 GB</td>
+<td>128K</td>
+<td>$0.030 / $0.165</td>
+</tr>
+<tr>
+<td>Gemma 4 26B (8bit)</td>
+<td>MoE</td>
+<td>3.8B</td>
+<td>36 GB</td>
+<td>28 GB</td>
+<td>128K</td>
+<td>$0.030 / $0.165</td>
+</tr>
+</tbody>
+</table>
+<p>Fallback price if a model is unlisted: $0.05 / $0.20 per M <code>[published]</code>.</p>
+<hr />
+<h2 id="3-the-papers-own-economics-13-for-completeness">3. The paper's own economics (§13) — for completeness</h2>
+<ul>
+<li><strong>Marginal cost</strong> <code>[published, eq. 5]</code>: <code>C_local = P_elec / (R_tok · 3600) · 10⁶</code> ($/M output tokens).
+  At $0.15/kWh, ~100 W under load ($0.015/hr), 5 W idle. (Note: the <em>calculator</em> uses smaller,
+  chip-specific <code>W_infer−W_idle</code> deltas, e.g. 30 W for M4 Max, not a flat 100 W — see §5.)</li>
+<li><strong>Throughput</strong> <code>[published]</code>: MoE disproportionately efficient (only active experts cross the bus);
+  measured decode e.g. Qwen3.5 35B-A3B 101 tok/s (M4 Max), 152 (M3 Ultra).</li>
+<li><strong>Cost comparison</strong> <code>[published, Table 14]</code>: cloud-vs-local $/M, 6–32× advantage for small-active MoE;
+  dense &gt;32B favors cloud.</li>
+</ul>
+<p>This is a <strong>feasibility</strong> argument (unit cost is low), not a <strong>market-design</strong> argument (will supply persist).</p>
+<hr />
+<h2 id="4-calibration-reproduces-197mo-exactly">4. Calibration — reproduces $197/mo exactly ✓</h2>
+<p>Site's headline case: MacBook Pro <strong>M4 Max, 48 GB, Gemma 4 26B, $0.15/kWh, 24 h/day</strong>.
+<code>[published config: bandwidthGBs=546, idleWatts=20, inferWatts=50; Gemma activeParams=4 GB, P_out=$0.165/M, P_in=$0.030/M]</code></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Formula</th>
+<th>Value</th>
+<th>Site shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>single-stream</td>
+<td>546/4 · 0.6</td>
+<td>81.9 tok/s</td>
+<td>—</td>
+</tr>
+<tr>
+<td>effective decode</td>
+<td>81.9 · 4 · 0.8</td>
+<td><strong>262.08 tok/s</strong></td>
+<td>262.1 tok/s ✓</td>
+</tr>
+<tr>
+<td>revenue/hr</td>
+<td>(943,488/10⁶)·0.165 + (3,302,208/10⁶)·0.030</td>
+<td><strong>$0.25474</strong></td>
+<td>$0.2547 ✓</td>
+</tr>
+<tr>
+<td>elec/hr</td>
+<td>(30/1000)·0.15·0.8</td>
+<td><strong>$0.0036</strong></td>
+<td>$0.0036 ✓</td>
+</tr>
+<tr>
+<td>monthly revenue</td>
+<td>0.25475 · 720</td>
+<td>$183.4</td>
+<td>$183.41 ✓</td>
+</tr>
+<tr>
+<td>monthly elec</td>
+<td>0.0036 · 720</td>
+<td>−$2.59</td>
+<td>−$2.59 ✓</td>
+</tr>
+<tr>
+<td>usage net</td>
+<td>183.4 − 2.59</td>
+<td>$180.8</td>
+<td>$180.82 ✓</td>
+</tr>
+<tr>
+<td>floor</td>
+<td>$16 · a(1.0)=1 · τ=1</td>
+<td>+$16.00</td>
+<td>+$16.00 ✓</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td></td>
+<td><strong>$196.8 → $197</strong></td>
+<td><strong>$197</strong> ✓</td>
+</tr>
+</tbody>
+</table>
+<p>The reconstruction matches their published calculator to the cent across every intermediate value. The
+sim's per-provider revenue engine is a direct port of §1, so every sim dollar is traceable to their
+published calculator.</p>
+<hr />
+<h2 id="5-live-network-state-empirical-anchors-v1stats-2026-07-02">5. Live network state (empirical anchors, <code>/v1/stats</code>, 2026-07-02)</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>active providers</td>
+<td><strong>329</strong></td>
+<td>current supply size (253 online / 65 serving / 11 untrusted)</td>
+</tr>
+<tr>
+<td>code-attested providers</td>
+<td><strong>303 (92%)</strong></td>
+<td>~8% fail the APNs code-identity bar → adverse-selection signal, and attestation is <em>enforced</em> today</td>
+</tr>
+<tr>
+<td>avg tokens / request</td>
+<td>2,420</td>
+<td>demand-process calibration</td>
+</tr>
+<tr>
+<td><code>capacity_tps</code></td>
+<td>5,837 tok/s</td>
+<td>warm/serving-tier capacity, <em>not</em> fleet peak (5,837 / 329 = 17.7 tok/s/machine ≪ the 262 tok/s a single reference machine sustains; ≈ 90 tok/s over the 65 serving machines)</td>
+</tr>
+<tr>
+<td>active / queued requests</td>
+<td>175 / 0</td>
+<td>no queue backlog; but see the utilization fields below — the warm tier is <em>not</em> slack</td>
+</tr>
+<tr>
+<td><strong>token_budget_utilization</strong></td>
+<td><strong>≈ 0.63%</strong></td>
+<td>demand vs the level the fixed reward budget implies — the field the thesis anchors to</td>
+</tr>
+<tr>
+<td>utilization / warm_utilization / bottleneck</td>
+<td>1.0 / 1.33 / 1.0</td>
+<td><em>same JSON object</em>: the coordinator's warm tier is at/above saturation on <code>gemma-4-26b-8bit</code> — the network is supply-limited on its hottest model, not idle</td>
+</tr>
+<tr>
+<td>bottleneck model</td>
+<td>gemma-4-26b-8bit</td>
+<td>where the marginal demand concentrates (and where warm capacity is exhausted)</td>
+</tr>
+<tr>
+<td>geography (top, <code>provider_regions</code>)</td>
+<td>US ~40%, then JP 7%, CN 6%, CA 5%, DE 5%, GB 5%, AU 3%, CH 3%, ES 2%, SG 2%</td>
+<td>real electricity-price distribution for the provider population</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading the demand level honestly.</strong> <code>token_budget_utilization ≈ 0.63%</code> is a published <em>value</em>;
+reading it as the calculator's machine utilization <code>u</code> (fraction of online time actively serving) is
+<em>our</em> interpretation, and the same payload does not settle the question. Two readings bound it:</p>
+<ul>
+<li><strong>Budget field (0.63%).</strong> Taken directly, month-0 demand is ~0.6% of the utilization the calculator
+  assumes (0.8). This is the low, most floor-dependent end.</li>
+<li><strong>Throughput-implied (~3%).</strong> The payload's 30-minute <code>time_series</code> runs at ~2,770 completion tok/s.
+  Against the fleet's batched decode capacity (Σ bandwidth / 4 GB · η · κ ≈ 89,400 tok/s) that is ~3.1%
+  realized utilization — ~5× the budget field. (Against <code>capacity_tps</code> it is ~47%, but <code>capacity_tps</code>
+  is a warm/serving figure, not the calculator's per-machine capacity, so that ratio is not comparable
+  to <code>u</code>.) The <code>warm_utilization ≈ 1.33</code> field says the <em>hottest model</em> is over-subscribed even so.</li>
+</ul>
+<p>Either way the conclusion is the same in direction: at 0.6–3% demand the reference machine earns
+<strong>~$1–7/mo of usage income against its $16 floor — the floor is ~70–92% of a compliant provider's
+take-home</strong> (vs 8% at the advertised 80% utilization). We use the 0.6% base case and report sensitivity
+to 2% and 6% in <code>results/sweeps/anchor.json</code>; the "floor is the majority of take-home" result holds
+across the band. What the calculator advertises at 80% utilization is not what a provider earns today.</p>
+<p>Two same-day cross-checks sharpen this. A second pull of <code>/v1/stats</code> 3.3 hours later (source 5) shows
+the cumulative counters advancing at <strong>2,815 completion tok/s</strong> — confirming the morning window's rate
+was representative, not a lull — while <code>token_budget_utilization</code> moved 0.63% → 0.41% over the same
+hours of <em>flat</em> throughput. A field that halves intraday while demand is steady is not a demand-level
+measurement; this is why we treat its reading as interpreted and anchor sensitivity across the band.</p>
+<h3 id="5b-historical-anchors-v1stats-2026-04-21-vs-2026-07-02">5b. Historical anchors (<code>/v1/stats</code>, 2026-04-21 vs 2026-07-02)</h3>
+<p>An archived copy of the same endpoint from <strong>2026-04-21</strong> (source 6, via web.archive.org) turns the
+single live snapshot into a two-point series, 72.5 days apart:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">2026-04-21</th>
+<th style="text-align: right;">2026-07-02</th>
+<th>Growth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>active providers</td>
+<td style="text-align: right;">182</td>
+<td style="text-align: right;">328</td>
+<td>×1.80 → <strong>+28%/mo</strong></td>
+</tr>
+<tr>
+<td>fleet bandwidth (GB/s)</td>
+<td style="text-align: right;">60,662</td>
+<td style="text-align: right;">148,953</td>
+<td>×2.46 → <strong>+46%/mo</strong> (capacity)</td>
+</tr>
+<tr>
+<td>demand rate (completion tok/s, own time series)</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">2,815</td>
+<td><strong>×343 → doubling ~every 9 days</strong></td>
+</tr>
+<tr>
+<td>utilization (calc frame: rate ÷ batched fleet capacity)</td>
+<td style="text-align: right;">0.02%</td>
+<td style="text-align: right;">~3.1%</td>
+<td>×140</td>
+</tr>
+<tr>
+<td>lifetime completion tokens</td>
+<td style="text-align: right;">13.7M</td>
+<td style="text-align: right;">2.66B</td>
+<td>×194</td>
+</tr>
+<tr>
+<td>avg tokens / request</td>
+<td style="text-align: right;">3,555</td>
+<td style="text-align: right;">2,420</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Three implications:</p>
+<ol>
+<li><strong>The utilization frame is validated.</strong> Computing rate ÷ calculator-frame capacity the same way at
+   both dates gives a coherent series (0.02% → 3.1%); the throughput-implied ~3% reading is the one
+   consistent across snapshots, reinforcing the range treatment in §5.</li>
+<li><strong>Demand is on an alpha ramp, not flat.</strong> The demand <em>rate</em> grew ×343 in 10 weeks off a near-zero
+   base — far above every growth column in the phase diagram — while supply grew +28%/mo. Ramps from
+   zero always look explosive and cannot be extrapolated; but "flat demand" is a stress case, not the
+   observed trajectory.</li>
+<li><strong>So the empirical risk case is a stall, not the status quo.</strong> The dangerous combination is a
+   <em>calendar</em> taper that keeps cutting after the alpha ramp plateaus. That scenario is simulated
+   directly in <code>results/sweeps/stall.json</code> (see findings.md): from the 3% anchor with demand ramping
+   +30%/mo, an 8%/mo calendar taper still cliffs if the ramp stalls within ~6 months and is safe only
+   if it runs ≥ ~12 more months — while a fixed budget is stable regardless of when the ramp stops.</li>
+</ol>
+<p>(The April catalog also differed — six models including a 122B MoE, a transcription model, and an
+image model, since narrowed to the three text models in §2 — a reminder that alpha-period telemetry
+reflects a moving product.)</p>
+<hr />
+<h2 id="6-open-questions-their-disclaimer-concedes-the-sims-target">6. Open questions their disclaimer concedes (the sim's target)</h2>
+<p>Verbatim site disclaimer: <em>"Base rewards go to attested machines online ≥90% of the month, up to a fixed
+monthly budget — not a guarantee, and they taper as the network grows. Actual earnings depend on demand,
+model popularity, reputation, uptime, and local electricity cost."</em></p>
+<p>Unresolved by both paper and site, and therefore in scope:</p>
+<ol>
+<li><strong>Taper schedule.</strong> What <code>τ(N, t)</code> (or budget <code>B_floor</code>) keeps total floor spend fixed? How fast does
+   per-machine floor decay as <code>N</code> grows? <em>(unpublished — we parameterize 2–3 candidate schedules)</em></li>
+<li><strong>Churn cliff.</strong> At what taper rate × demand-growth trajectory does compliant supply collapse <em>before</em>
+   organic usage revenue replaces the subsidy? <em>(the core experiment)</em></li>
+<li><strong>Uptime cliff interaction.</strong> The 90% hard floor means intermittent machines get nothing; combined with
+   a taper, does the retained population concentrate into always-on high-tier machines (and is that enough
+   capacity, or a fragility)?</li>
+<li><strong>Adverse selection.</strong> Do low-uptime / non-code-attested machines cluster where a binding constraint
+   (uptime bar, attestation) is slackest? (92% attested today gives a baseline.)</li>
+<li><strong>Entry/exit thresholds.</strong> What opportunity cost / trailing-earnings rule governs provider entry and
+   churn? <em>(behavioral — we assume and sweep; labeled as such)</em></li>
+</ol>
+<h2 id="7-assumption-ledger-what-we-must-supply-all-assumed-swept-in-the-sim">7. Assumption ledger — what we must supply (all <code>[assumed]</code>, swept in the sim)</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Our stance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Floor budget <code>B_floor</code> and taper schedule <code>τ(·)</code></td>
+<td>parameterized; 2–3 candidate rules in <code>design.md</code></td>
+</tr>
+<tr>
+<td>Demand process (level, growth, diurnal/weekly shape)</td>
+<td>scenario-swept; anchored to <code>token_budget_utilization≈0.6%</code> today</td>
+</tr>
+<tr>
+<td>Provider entry rule</td>
+<td>enter if E[net monthly] &gt; opportunity threshold θ (θ swept)</td>
+</tr>
+<tr>
+<td>Provider churn rule</td>
+<td>exit if trailing k-month net &lt; θ_exit (k, θ_exit swept)</td>
+</tr>
+<tr>
+<td>Uptime distribution</td>
+<td>always-on vs laptop-intermittent mixture vs the 90% bar</td>
+</tr>
+<tr>
+<td>Electricity distribution</td>
+<td>drawn from the empirical country mix in §5 × regional $/kWh</td>
+</tr>
+<tr>
+<td>Population heterogeneity (chip/RAM mix)</td>
+<td>from <code>MAC_CONFIGS</code> + the 329-machine live mix</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Next: <code>design.md</code> (Phase 2). This file is the single source of truth for every published number;
+the sim imports §1 verbatim as its revenue engine and treats §6–7 as the free parameters to sweep.</em></p></div></body></html>
