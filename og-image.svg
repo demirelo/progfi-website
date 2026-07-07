@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="progfi — clarity at the frontier of AI, DeFi and blockchain">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17150f"/>
+      <stop offset="1" stop-color="#1f1c14"/>
+    </linearGradient>
+    <style>
+      .serif{font-family:"Fraunces",Georgia,"Times New Roman",serif}
+      .sans{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    </style>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#d49a2c"/>
+  <!-- amber four-point star mark -->
+  <path d="M1020 150c4 52 44 92 96 96-52 4-92 44-96 96-4-52-44-92-96-96 52-4 92-44 96-96Z" fill="#d49a2c" opacity="0.92"/>
+  <text x="90" y="150" class="sans" font-size="24" letter-spacing="6" fill="#d49a2c" font-weight="600">AI · DEFI · BLOCKCHAIN ADVISORY</text>
+  <text x="86" y="300" class="serif" font-size="120" fill="#f0ebde" font-weight="600">prog<tspan fill="#d49a2c">fi</tspan></text>
+  <text x="90" y="400" class="serif" font-size="52" fill="#f0ebde" font-weight="500">Clarity at the frontier of AI,</text>
+  <text x="90" y="466" class="serif" font-size="52" fill="#f0ebde" font-weight="500">DeFi &amp; blockchain.</text>
+  <text x="90" y="560" class="sans" font-size="26" fill="#a39b89">Free 3-minute AI Readiness Check → progfi.xyz/ai-readiness</text>
+</svg>

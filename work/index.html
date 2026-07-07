@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work — progfi</title>
+<meta name="description" content="Selected work by Ömer Demirel — AI, DeFi and research tools that ship. Open-source skills, simulators, security audits, and cryptography artifacts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://progfi.xyz/work/">
+<meta property="og:title" content="Work — progfi">
+<meta property="og:description" content="Selected work by Ömer Demirel — AI, DeFi and research tools that ship.">
+<meta property="og:image" content="https://progfi.xyz/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dark:#17150f; --dark2:#1f1c14; --cream:#f4f0e7; --cream2:#ece6d8;
+    --on-dark:#f0ebde; --on-dark-mut:#a39b89; --on-cream:#1c1a14; --on-cream-mut:#6a6453;
+    --amber:#d49a2c; --amber-deep:#b07d18;
+    --ld:rgba(255,255,255,.11); --lc:rgba(0,0,0,.11);
+    --serif:"Fraunces",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--dark);color:var(--on-dark);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 clamp(1.2rem,4vw,2.4rem)}
+  section{padding:clamp(3rem,7vw,5rem) 0}
+  .dark{background:var(--dark);color:var(--on-dark)}
+  .cream{background:var(--cream);color:var(--on-cream)}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0}
+  h1{font-size:clamp(2.2rem,5.5vw,3.6rem);line-height:1.05}
+  .amber{color:var(--amber)}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--amber);margin:0 0 1.3rem}
+  p{margin:0 0 1.2rem}
+  .lead{font-size:clamp(1.05rem,1.8vw,1.2rem);color:var(--on-dark-mut);max-width:60ch;line-height:1.6}
+  /* nav */
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:1.4rem 0;gap:1rem}
+  .brand{font-family:var(--serif);font-size:1.35rem;font-weight:600;letter-spacing:-.01em;color:var(--on-dark);text-decoration:none}
+  .brand .amber{font-weight:600}
+  .nav-right{display:flex;align-items:center;gap:1.2rem}
+  .nav-link{font-size:14px;font-weight:600;color:var(--on-dark-mut);text-decoration:none;transition:.15s}
+  .nav-link:hover,.nav-link[aria-current]{color:var(--amber)}
+  .nav-cta{font-size:14px;font-weight:600;color:var(--on-dark);text-decoration:none;border:1px solid var(--ld);padding:.5rem 1rem;border-radius:999px;transition:.15s}
+  .nav-cta:hover{border-color:var(--amber);color:var(--amber)}
+  /* project grid */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3rem;margin-top:2.6rem}
+  .proj{display:flex;flex-direction:column;background:var(--cream2);border:1px solid var(--lc);border-radius:14px;padding:1.5rem 1.5rem 1.3rem}
+  .proj h3{font-size:1.28rem;margin-bottom:.5rem;color:var(--on-cream)}
+  .proj .blurb{font-size:.95rem;color:var(--on-cream-mut);margin:0 0 1rem;line-height:1.55;flex:1}
+  .proj .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+  .proj .tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-deep);font-weight:700;background:rgba(176,125,24,.1);border-radius:999px;padding:.22rem .6rem}
+  .proj .links{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;font-size:13.5px;font-weight:600}
+  .proj .links a{color:var(--amber-deep);text-decoration:none;border-bottom:1px solid rgba(176,125,24,.4);padding-bottom:1px}
+  .proj .links a:hover{border-color:var(--amber-deep)}
+  .proj .links .flag{color:var(--on-cream-mut);font-weight:500;border:none;font-size:12.5px}
+  .badge{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--on-cream-mut);background:rgba(0,0,0,.06);border-radius:999px;padding:.2rem .55rem;margin-left:.5rem;vertical-align:middle}
+  .proj-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem}
+  .note{font-size:13.5px;color:var(--on-cream-mut);margin-top:2.4rem;max-width:60ch}
+  .note a{color:var(--amber-deep);text-decoration:none;border-bottom:1px solid rgba(176,125,24,.4)}
+  /* footer */
+  footer{background:var(--dark2);color:var(--on-dark-mut);padding:3rem 0 2.4rem;font-size:14px}
+  .foot-top{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:space-between;align-items:flex-start}
+  .foot-brand{max-width:34ch}
+  .foot-brand .brand{display:inline-block;margin-bottom:.5rem}
+  .foot-brand p{font-size:13.5px;color:var(--on-dark-mut);margin:0}
+  .social{display:flex;gap:1.1rem;margin-top:.2rem}
+  .social a{color:var(--on-dark-mut);display:inline-flex;transition:color .15s}
+  .social a:hover{color:var(--amber)}
+  .social svg{width:20px;height:20px;display:block;fill:currentColor}
+  .foot-bottom{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;justify-content:space-between;margin-top:2.4rem;padding-top:1.4rem;border-top:1px solid var(--ld);font-size:12.5px}
+  .foot-bottom a{color:var(--on-dark-mut);text-decoration:none}
+  .foot-bottom a:hover{color:var(--amber)}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <section class="dark">
+    <div class="wrap">
+      <nav class="nav">
+        <a class="brand" href="/">prog<span class="amber">fi</span></a>
+        <div class="nav-right">
+          <a class="nav-link" href="/work/" aria-current="page">Work</a>
+          <a class="nav-cta" href="/ai-readiness/">AI Readiness Check &rarr;</a>
+        </div>
+      </nav>
+      <div style="padding:clamp(1.5rem,5vw,3rem) 0 .5rem">
+        <p class="eyebrow">Selected work</p>
+        <h1>Things I&rsquo;ve built<span class="amber">.</span></h1>
+        <p class="lead">A sample of open work across the three disciplines — applied AI, token engineering &amp; DeFi, and research tooling. Most are open source; a few are live tools you can click into. Not client work — the things I build to think, prototype, and pressure-test ideas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="cream">
+    <div class="wrap">
+      <div class="grid" id="grid"></div>
+      <p class="note">Newest and most active work lives on <a href="https://github.com/demirelo" target="_blank" rel="noopener">GitHub</a>. Want the rigorous, evidence-based version of the readiness check? <a href="/ai-readiness/">Take the 3-minute check &rarr;</a></p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a class="brand" href="/">prog<span class="amber">fi</span></a>
+          <p>Research-driven, operator-tested advisory at the frontier of AI, DeFi and blockchain. progfi is a brand of Snowfall Finance LLC.</p>
+        </div>
+        <div class="social">
+          <a href="https://www.linkedin.com/in/omerdemirel/" target="_blank" rel="me noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://x.com/demirelo" target="_blank" rel="me noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+          <a href="https://github.com/demirelo" target="_blank" rel="me noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Snowfall Finance LLC · Zürich</span>
+        <span><a href="/">Home</a> · <a href="/work/">Work</a> · <a class="email-js" href="#">Email me</a></span>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  // ---------------------------------------------------------------------------
+  // Curated portfolio. EDIT THIS ARRAY to add/remove/reorder entries.
+  //   title   – display name
+  //   blurb   – one line, editorial voice
+  //   tags    – short labels (rendered as pills)
+  //   live    – a public live/demo URL (shown as "Live tool ↗"); omit if none
+  //   repo    – public GitHub URL (shown as "Source ↗"); omit for private repos
+  //   badge   – optional small badge text (e.g. "★ 21", "Live tool", "Private")
+  //   flag    – optional muted note shown inline (e.g. why there's no repo link)
+  // Entries are shown in array order. Everything here is public-safe unless a
+  // `flag` says otherwise — trim freely.
+  // ---------------------------------------------------------------------------
+  var PROJECTS = [
+    {
+      title: "AI Readiness Check",
+      blurb: "A free, client-side 3-minute check of how ready your team is to operate AI — 10 dimensions, a maturity level, and your safe agent-autonomy ceiling. The top of this site's funnel.",
+      tags: ["AI readiness", "diagnostic", "governance"],
+      live: "/ai-readiness/",
+      badge: "Live tool"
+    },
+    {
+      title: "implement",
+      blurb: "An autonomous, human-in-the-loop software engineering loop: Architects frame intent and write acceptance tests, Builders implement against them, an objective oracle gates the result into a reviewable draft PR.",
+      tags: ["AI agents", "dev-loop", "Python"],
+      repo: "https://github.com/demirelo/implement-skill"
+    },
+    {
+      title: "opinions",
+      blurb: "Turn the podcasts you follow into cited theses and a corpus-scoped Q&A assistant. Rights-holder-only ingestion, no verbatim transcripts. Self-host in one file or run multi-tenant.",
+      tags: ["product", "RAG", "podcasts"],
+      badge: "Private beta",
+      flag: "Private repo — link on request"
+    },
+    {
+      title: "analog-ready",
+      blurb: "Analog Robustness CI — will your AI model survive analog hardware? Break-even economics plus noise, drift, and ADC-robustness simulation for in-memory and photonic accelerators.",
+      tags: ["AI hardware", "simulation", "PyTorch"],
+      repo: "https://github.com/demirelo/analog-ready"
+    },
+    {
+      title: "mac-posture-audit",
+      blurb: "A read-only macOS security posture audit in pure shell — no installs, no changes, nothing phones home. Reports what's exposed and why it matters.",
+      tags: ["security", "macOS", "shell"],
+      repo: "https://github.com/demirelo/mac-posture-audit",
+      badge: "★ 21"
+    },
+    {
+      title: "Floors Simulator",
+      blurb: "An interactive multi-market backtesting simulator for the Floors Protocol — replay scenarios and see how a debt-aware bonding curve behaves across regimes.",
+      tags: ["DeFi", "tokenomics", "simulation"],
+      live: "https://demirelo.github.io/floors-simulator/",
+      repo: "https://github.com/demirelo/floors-simulator",
+      badge: "Live tool"
+    },
+    {
+      title: "Floors Curve Designer",
+      blurb: "Reverse-engineer a Floors Protocol bonding curve from a target FDV and presale size — a live design tool for mechanism parameters.",
+      tags: ["DeFi", "tokenomics", "tool"],
+      live: "https://demirelo.github.io/floors-curve-designer/",
+      badge: "Live tool",
+      flag: "Private repo — live tool only"
+    },
+    {
+      title: "poseidon",
+      blurb: "A verifier-exact Poseidon1 / KoalaBear implementation with concrete-complexity cryptanalysis artifacts — reproducible ZK-hash security analysis.",
+      tags: ["cryptography", "zero-knowledge", "Rust"],
+      repo: "https://github.com/demirelo/poseidon"
+    },
+    {
+      title: "rs-proximity-bracket",
+      blurb: "Verification artifacts for a proven bracket on the interleaved list-size challenge at large fields — Reed-Solomon proximity research made checkable.",
+      tags: ["coding theory", "proofs", "research"],
+      repo: "https://github.com/demirelo/rs-proximity-bracket"
+    }
+  ];
+
+  (function render(){
+    function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;}
+    var grid = document.getElementById('grid');
+    grid.innerHTML = PROJECTS.map(function(p){
+      var tags = (p.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join('');
+      var links = [];
+      if(p.live){ links.push('<a href="'+esc(p.live)+'"'+(/^https?:/.test(p.live)?' target="_blank" rel="noopener"':'')+'>Live tool &#8599;</a>'); }
+      if(p.repo){ links.push('<a href="'+esc(p.repo)+'" target="_blank" rel="noopener">Source &#8599;</a>'); }
+      if(p.flag){ links.push('<span class="flag">'+esc(p.flag)+'</span>'); }
+      var badge = p.badge ? '<span class="badge">'+esc(p.badge)+'</span>' : '';
+      return '<article class="proj">'+
+               '<div class="proj-head"><h3>'+esc(p.title)+'</h3>'+badge+'</div>'+
+               '<p class="blurb">'+esc(p.blurb)+'</p>'+
+               '<div class="tags">'+tags+'</div>'+
+               '<div class="links">'+links.join('')+'</div>'+
+             '</article>';
+    }).join('');
+  })();
+
+  // assemble the address at runtime so it never sits in the page source for scrapers
+  (function(){var u='omer',d=['progfi','xyz'].join('.'),m='mailto:'+u+'@'+d;
+   document.querySelectorAll('.email-js').forEach(function(a){a.href=m;});})();
+</script>
+</body>
+</html>

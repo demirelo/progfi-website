@@ -7,6 +7,10 @@
 <meta name="description" content="Research-driven, operator-tested advisory at the frontier of AI, DeFi and blockchain. I help founders and teams turn AI from scattered experiments into governed, working systems.">
 <meta property="og:title" content="progfi — practical AI for teams at the frontier">
 <meta property="og:description" content="I help founders and teams turn AI from scattered experiments into governed, working systems. Research-driven, operator-tested.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://progfi.xyz/">
+<meta property="og:image" content="https://progfi.xyz/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -42,6 +46,9 @@
   .nav{display:flex;align-items:center;justify-content:space-between;padding:1.4rem 0}
   .brand{font-family:var(--serif);font-size:1.35rem;font-weight:600;letter-spacing:-.01em;color:var(--on-dark);text-decoration:none}
   .brand .amber{font-weight:600}
+  .nav-right{display:flex;align-items:center;gap:1.2rem}
+  .nav-link{font-size:14px;font-weight:600;color:var(--on-dark-mut);text-decoration:none;transition:.15s}
+  .nav-link:hover{color:var(--amber)}
   .nav-cta{font-size:14px;font-weight:600;color:var(--on-dark);text-decoration:none;border:1px solid var(--ld);padding:.5rem 1rem;border-radius:999px;transition:.15s}
   .nav-cta:hover{border-color:var(--amber);color:var(--amber)}
   /* buttons */
@@ -117,7 +124,10 @@
     <div class="wrap">
       <nav class="nav">
         <a class="brand" href="/">prog<span class="amber">fi</span></a>
-        <a class="nav-cta" href="ai-readiness/">AI Readiness Check &rarr;</a>
+        <div class="nav-right">
+          <a class="nav-link" href="work/">Work</a>
+          <a class="nav-cta" href="ai-readiness/">AI Readiness Check &rarr;</a>
+        </div>
       </nav>
       <svg class="star" viewBox="0 0 100 100" aria-hidden="true" fill="currentColor"><path d="M50 0c2 26 22 46 48 48-26 2-46 22-48 48-2-26-22-46-48-48 26-2 46-22 48-48Z"/></svg>
       <div style="padding:clamp(2rem,7vw,5rem) 0 1rem">
@@ -222,7 +232,7 @@
       </div>
       <div class="foot-bottom">
         <span>© 2026 Snowfall Finance LLC · Zürich</span>
-        <a class="email-js" href="#">Email me</a>
+        <span><a href="work/">Work</a> · <a href="ai-readiness/">AI Readiness Check</a> · <a class="email-js" href="#">Email me</a></span>
       </div>
     </div>
   </footer>

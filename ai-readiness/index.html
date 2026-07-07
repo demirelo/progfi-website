@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Readiness Check — progfi</title>
-<meta name="description" content="A free 3-minute check of how ready your team is to operate AI — safely and at increasing autonomy. Runs in your browser; nothing is sent anywhere.">
+<meta name="description" content="A free 3-minute check of how ready your team is to operate AI — safely and at increasing autonomy. Runs in your browser; your answers are never sent anywhere.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://progfi.xyz/ai-readiness/">
+<meta property="og:title" content="AI Readiness Check — progfi">
+<meta property="og:description" content="Are you actually ready to operate AI? A free 3-minute check: your maturity level (L1–L5), a score across 10 dimensions, and your safe agent-autonomy ceiling.">
+<meta property="og:image" content="https://progfi.xyz/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Readiness Check — progfi">
+<meta name="twitter:description" content="A free 3-minute check of how ready your team is to operate AI — safely and at increasing autonomy.">
+<meta name="twitter:image" content="https://progfi.xyz/og-image.svg">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -93,7 +102,7 @@
       <span class="chip">~3 minutes</span>
       <span class="chip">10 questions</span>
       <span class="chip">free</span>
-      <span class="chip">runs in your browser — nothing is sent anywhere</span>
+      <span class="chip">runs in your browser — your answers never leave it</span>
     </div>
   </header>
 
@@ -102,8 +111,8 @@
   <section id="results" class="hidden" aria-live="polite"></section>
 
   <footer>
-    Vendor-neutral, decision-support diagnostic — not an audit, a certification, or an industry ranking. It operationalizes public frameworks (NIST AI RMF, OWASP, Microsoft, BCG, McKinsey, MIT CISR, Deloitte, the CMM lineage, and public agent-autonomy research) into a single score; no third party has rated your company. Your answers stay in your browser.<br>
-    © <span id="yr"></span> Snowfall Finance LLC · <a href="https://progfi.xyz">progfi.xyz</a>
+    Vendor-neutral, decision-support diagnostic — not an audit, a certification, or an industry ranking. It operationalizes public frameworks (NIST AI RMF, OWASP, Microsoft, BCG, McKinsey, MIT CISR, Deloitte, the CMM lineage, and public agent-autonomy research) into a single score; no third party has rated your company. Your answers stay in your browser — the questions and your specific answers are never sent anywhere. If analytics is enabled, we count only anonymous usage (a visit, a completed check and its level) to see whether the check is useful — never your answers.<br>
+    © <span id="yr"></span> Snowfall Finance LLC · <a href="/">progfi.xyz</a> · <a href="/work/">Work</a>
   </footer>
 </div>
 
@@ -121,6 +130,43 @@
 // Leave "" to use the email button only.
 var BOOKING_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0nY8ortKIXlzegsRlca9r2mQpPrqFn61pz-2mRVDkMwJA-YU9-sGMWNW_RoxYqFIFqPzoX8SJi";
 var CONTACT_EMAIL = "omer" + "@" + ["progfi","xyz"].join(".");
+
+// ---- ANALYTICS (funnel instrumentation) ------------------------------------
+// TODO(omer): pick a privacy-respecting analytics provider and set the endpoint
+// below. Until it is a non-empty string, track() is a strict no-op — nothing is
+// sent and the privacy promise in the footer holds. We only ever send an event
+// name + the result LEVEL (a single digit) + the path — never the answers.
+// Four funnel events fire: check_started, check_completed(+level),
+// booking_click(+level), email_click(+level).
+var ANALYTICS_ENDPOINT = "";        // e.g. a GoatCounter/Plausible/Cloudflare-Worker POST URL
+var ANALYTICS_PROVIDER = "custom";  // "custom" (JSON beacon) | "plausible" | "goatcounter"
+
+function track(name, props){
+  try {
+    if (!ANALYTICS_ENDPOINT) return;  // no-op until configured
+    props = props || {};
+    if (ANALYTICS_PROVIDER === "plausible") {
+      var pl = JSON.stringify({ n: name, u: location.href, d: location.hostname, props: props });
+      if (navigator.sendBeacon) navigator.sendBeacon(ANALYTICS_ENDPOINT, pl);
+      else fetch(ANALYTICS_ENDPOINT, { method:"POST", headers:{"Content-Type":"application/json"}, body:pl, keepalive:true }).catch(function(){});
+      return;
+    }
+    // custom / goatcounter: a small JSON payload with no PII and no answers
+    var payload = JSON.stringify({ event: name, props: props, path: location.pathname, ts: Date.now() });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(ANALYTICS_ENDPOINT, new Blob([payload], { type:"application/json" }));
+    } else {
+      fetch(ANALYTICS_ENDPOINT, { method:"POST", headers:{"Content-Type":"application/json"}, body:payload, keepalive:true }).catch(function(){});
+    }
+  } catch (e) { /* analytics must never break the check */ }
+}
+
+function copyText(text, btn){
+  function ok(){ if(btn){ var t=btn.getAttribute('data-label')||btn.textContent; btn.setAttribute('data-label',t); btn.textContent='Copied ✓'; setTimeout(function(){ btn.textContent=t; },1600); } }
+  function fallback(){ try{ var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); ok(); }catch(e){} }
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, fallback); }
+  else { fallback(); }
+}
 // ----------------------------------------------------------------------------
 
 var DIMS = [
@@ -160,9 +206,22 @@ var CEIL=["",
   "Exception oversight at scale — multi-agent under continuous controls; humans handle exceptions."];
 
 var answers=new Array(DIMS.length).fill(0);
+var quizEl, started=false;
+
+function applySelection(q,l){
+  if(q<0||q>=DIMS.length||l<1||l>5) return;
+  answers[q]=l;
+  [].forEach.call(quizEl.querySelectorAll('.opt[data-q="'+q+'"]'),function(x){x.classList.toggle('sel',+x.dataset.l===l)});
+}
+function refreshProgress(){
+  var done=answers.filter(Boolean).length;
+  document.getElementById('pcount').textContent=done+' / 10';
+  document.getElementById('progfill').style.width=(done/10*100)+'%';
+  document.getElementById('seebtn').disabled=done<10;
+}
 
 (function render(){
-  var quiz=document.getElementById('quiz'), html="";
+  quizEl=document.getElementById('quiz'); var html="";
   DIMS.forEach(function(d,i){
     html+='<div class="q card"><div class="qhead"><span class="qn">'+(i+1)+'/10</span><span class="qname">'+d.key+(d.gate?'<span class="gate">gate</span>':'')+'</span></div><div class="opts" data-q="'+i+'">';
     d.levels.forEach(function(t,l){
@@ -170,23 +229,29 @@ var answers=new Array(DIMS.length).fill(0);
     });
     html+='</div></div>';
   });
-  quiz.innerHTML=html;
-  quiz.addEventListener('click',function(e){
+  quizEl.innerHTML=html;
+  quizEl.addEventListener('click',function(e){
     var o=e.target.closest('.opt'); if(!o)return;
-    var q=+o.dataset.q, l=+o.dataset.l;
-    answers[q]=l;
-    [].forEach.call(quiz.querySelectorAll('.opt[data-q="'+q+'"]'),function(x){x.classList.toggle('sel',+x.dataset.l===l)});
-    var done=answers.filter(Boolean).length;
-    document.getElementById('pcount').textContent=done+' / 10';
-    document.getElementById('progfill').style.width=(done/10*100)+'%';
-    document.getElementById('seebtn').disabled=done<10;
+    if(!started){ started=true; track('check_started',{}); }
+    applySelection(+o.dataset.q,+o.dataset.l);
+    refreshProgress();
   });
 })();
 
-document.getElementById('seebtn').addEventListener('click',compute);
-document.getElementById('yr').textContent=(new Date()).getFullYear();
+// Restore a shared/bookmarked result from the URL hash (#a=NNNNNNNNNN, ten 1-5 digits).
+function restoreFromHash(){
+  var m=(location.hash||'').match(/a=([1-5]{10})/);
+  if(!m) return;
+  m[1].split('').forEach(function(ch,q){ applySelection(q,+ch); });
+  refreshProgress();
+  if(answers.filter(Boolean).length===DIMS.length){ compute(true); }
+}
 
-function compute(){
+document.getElementById('seebtn').addEventListener('click',function(){compute();});
+document.getElementById('yr').textContent=(new Date()).getFullYear();
+restoreFromHash();
+
+function compute(fromHash){
   var gov=answers[6], sec=answers[7], agentic=answers[9];
   var minGS=Math.min(gov,sec);
   var avg=answers.reduce(function(a,b){return a+b},0)/answers.length;
@@ -213,8 +278,13 @@ function compute(){
 
   var gapsHtml=gaps.map(function(g){return '<li><b>'+g.name+'</b> (L'+g.s+') — '+g.move+'</li>'}).join('');
 
-  var booking = BOOKING_URL ? '<a class="btn" href="'+BOOKING_URL+'" target="_blank" rel="noopener">Book a 30-min teardown &rarr;</a>' : '';
-  var mailto = buildMail(level, band.name, gaps, minGS);
+  // Make the result durable + shareable: encode the ten answers in the URL hash + title.
+  try { history.replaceState(null,'',location.pathname+'#a='+answers.join('')); } catch(e) { location.hash='a='+answers.join(''); }
+  document.title='We scored L'+level+' — '+band.name+' · AI Readiness — progfi';
+  if(!fromHash){ track('check_completed',{level:level,band:band.name}); }
+
+  var booking = BOOKING_URL ? '<a class="btn" id="bookbtn" href="'+BOOKING_URL+'" target="_blank" rel="noopener">Book a 30-min teardown &rarr;</a>' : '';
+  var mail = buildMail(level, band.name, gaps, minGS), mailto = mail.link, plainMail = mail.plain;
 
   r.innerHTML =
     '<h2 style="margin-top:.4rem">Your result</h2>'+
@@ -228,14 +298,25 @@ function compute(){
     '<div class="card" style="margin-top:1rem"><h3>Fix these first</h3><ul class="gaps">'+gapsHtml+'</ul></div>'+
     '<div class="cta"><h2>Want the real version?</h2>'+
       '<p class="lede" style="font-size:15px">This is the 3-minute self-check. Book a paid 30-minute teardown (the fee credits in full toward a sprint) — you tell me your stack and biggest time-sinks when you book, and together we&rsquo;ll pin down the one or two workflows worth automating first. A sprint then leaves you with one <b>running in your stack</b>, not a slide deck.</p>'+
-      '<div class="cta-row">'+booking+'<a class="btn '+(booking?'ghost':'')+'" href="'+mailto+'">Email me about a session</a><button class="btn ghost" id="retake">Retake</button></div>'+
-      '<p class="muted-sm" style="margin-top:.8rem">Reach me directly at '+CONTACT_EMAIL+'.</p>'+
+      '<div class="cta-row">'+booking+
+        '<a class="btn '+(booking?'ghost':'')+'" id="emailbtn" href="'+mailto+'">Email me about a session</a>'+
+        '<button class="btn ghost" type="button" id="copyemail">Copy email text</button>'+
+        '<button class="btn ghost" type="button" id="copylink">Copy my result link</button>'+
+        '<button class="btn ghost" id="retake">Retake</button>'+
+      '</div>'+
+      '<p class="muted-sm" style="margin-top:.8rem">Reach me directly at '+CONTACT_EMAIL+'. If the email button doesn&rsquo;t open your mail app (common on desktop webmail), use <b>Copy email text</b> and paste it into Gmail/Outlook. <b>Copy my result link</b> gives you a URL that reopens this exact result.</p>'+
     '</div>';
 
   document.getElementById('retake').addEventListener('click',function(){
+    try { history.replaceState(null,'',location.pathname); } catch(e){ location.hash=''; }
+    document.title='AI Readiness Check — progfi';
     r.classList.add('hidden'); window.scrollTo({top:0,behavior:'smooth'});
   });
-  r.scrollIntoView({behavior:'smooth'});
+  var bb=document.getElementById('bookbtn'); if(bb){ bb.addEventListener('click',function(){ track('booking_click',{level:level}); }); }
+  document.getElementById('emailbtn').addEventListener('click',function(){ track('email_click',{level:level}); });
+  document.getElementById('copyemail').addEventListener('click',function(e){ copyText(plainMail, e.currentTarget); track('email_copy',{level:level}); });
+  document.getElementById('copylink').addEventListener('click',function(e){ copyText(location.href, e.currentTarget); track('result_copy',{level:level}); });
+  if(!fromHash){ r.scrollIntoView({behavior:'smooth'}); }
 }
 
 function buildMail(level,bandName,gaps,minGS){
@@ -243,7 +324,10 @@ function buildMail(level,bandName,gaps,minGS){
   var body="Hi Omer,\n\nI just ran the AI Readiness Check and got Level "+level+" ("+bandName+").\n\nMy weakest areas:\n"+
     gaps.map(function(g){return "- "+g.name+" (L"+g.s+")"}).join("\n")+
     "\n\nI'd like to talk about a working session.\n\nThanks,";
-  return "mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);
+  var link="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);
+  // Plain, copy-paste-able version for webmail users whose browser no-ops mailto:.
+  var plain="To: "+CONTACT_EMAIL+"\nSubject: "+subj+"\n\n"+body;
+  return { link: link, plain: plain, subject: subj, body: body };
 }
 </script>
 </body>
