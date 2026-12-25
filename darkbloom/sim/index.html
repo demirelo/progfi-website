@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="description" content="Interactive simulation of Darkbloom provider take-home and base-reward taper schedules.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Darkbloom provider market · retention simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,7 +12,7 @@
 <style>
   :root{
     --bg:#0c0c0f; --panel:#141419; --panel-2:#1b1b22; --line:#26262f; --line-2:#33333f;
-    --ink:#f4f4f6; --mute:#9a9aa8; --mute-2:#6c6c7a;
+    --ink:#f4f4f6; --mute:#9a9aa8; --mute-2:#848492;
     --bloom:#a98bff; --bloom-soft:#6d54c9; --good:#4ac07f; --warn:#ffb454; --bad:#ff6b6b;
     --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
     --sans:"Inter",-apple-system,system-ui,sans-serif;
@@ -33,7 +35,7 @@
   .grid{display:grid;grid-template-columns:340px 1fr;gap:20px}
   @media(max-width:920px){.grid{grid-template-columns:1fr}}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
-  .panel h3{margin:0 0 16px;font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.12em;color:var(--mute)}
+  .panel h2{margin:0 0 16px;font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.12em;color:var(--mute)}
   .ctrl{margin-bottom:18px}
   .ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:7px;font-family:var(--mono)}
   .ctrl label b{color:var(--ink);font-weight:600}
@@ -49,7 +51,7 @@
   .stat .v{font-size:22px;font-weight:700;margin-top:3px;letter-spacing:-0.02em}
   .v.good{color:var(--good)} .v.warn{color:var(--warn)} .v.bad{color:var(--bad)}
   .chartcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px 10px}
-  .chartcard h4{margin:0 0 2px;font-size:13px;font-weight:600}
+  .chartcard h3{margin:0 0 2px;font-size:13px;font-weight:600}
   .chartcard .cap{color:var(--mute);font-size:11.5px;margin:0 0 8px}
   canvas{width:100%;display:block}
   .charts2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -81,13 +83,13 @@
   <div class="sec-desc">This is Darkbloom's own published earnings model, re-implemented exactly. It assumes 80% utilization with 4× continuous batching — the optimistic "when the network is full" case. Today the live network's demand reads 0.6–3% of that (the /v1/stats budget field says ~0.6%; its throughput series implies ~3%), so a real provider's earnings are ~70–92% base-reward floor.</div>
   <div class="grid">
     <div class="panel">
-      <h3>Configure</h3>
+      <h2>Configure</h2>
       <div class="ctrl"><label for="mac">Mac</label><select id="mac"></select></div>
       <div class="ctrl"><label for="chip">Chip</label><select id="chip"></select></div>
       <div class="ctrl"><label for="ram">Memory</label><select id="ram"></select></div>
       <div class="ctrl"><label for="model">Model</label><select id="model"></select></div>
-      <div class="ctrl"><label>Electricity <b><span id="elecv">$0.15</span>/kWh</b></label><input id="elec" type="range" min="0.05" max="0.45" step="0.01" value="0.15"></div>
-      <div class="ctrl"><label>Uptime <b><span id="upv">100</span>%</b></label><input id="up" type="range" min="50" max="100" step="1" value="100"></div>
+      <div class="ctrl"><label for="elec">Electricity <b><span id="elecv">$0.15</span>/kWh</b></label><input id="elec" type="range" min="0.05" max="0.45" step="0.01" value="0.15"></div>
+      <div class="ctrl"><label for="up">Uptime <b><span id="upv">100</span>%</b></label><input id="up" type="range" min="50" max="100" step="1" value="100"></div>
     </div>
     <div>
       <div class="readout" style="grid-template-columns:repeat(4,1fr)">
@@ -97,7 +99,7 @@
         <div class="stat"><div class="k">Decode</div><div class="v" id="a_dec">0</div></div>
       </div>
       <div class="chartcard" style="margin-top:16px">
-        <h4>Where the money comes from</h4>
+        <h3>Where the money comes from</h3>
         <p class="cap">At the calculator's 80% utilization vs. the live network's ~0.6%. The floor is what actually pays a provider today.</p>
         <canvas id="a_bars" height="150"></canvas>
       </div>
@@ -114,9 +116,9 @@
 
   <div class="grid">
     <div class="panel">
-      <h3>Scenario</h3>
-      <div class="ctrl"><label>Base-reward taper <b><span id="dv">8</span>%/mo</b></label><input id="d" type="range" min="0" max="7" step="1" value="4"><div class="note" id="dnote"></div></div>
-      <div class="ctrl"><label>Organic demand growth <b><span id="gv">0</span>%/mo</b></label><input id="g" type="range" min="0" max="6" step="1" value="0"></div>
+      <h2>Scenario</h2>
+      <div class="ctrl"><label for="d">Base-reward taper <b><span id="dv">8</span>%/mo</b></label><input id="d" type="range" min="0" max="7" step="1" value="4"><div class="note" id="dnote"></div></div>
+      <div class="ctrl"><label for="g">Organic demand growth <b><span id="gv">0</span>%/mo</b></label><input id="g" type="range" min="0" max="6" step="1" value="0"></div>
       <div class="ctrl"><label>Reward schedule</label>
         <div class="pills" id="sched">
           <div class="pill" data-s="constant">Constant flat floor</div>
@@ -134,7 +136,7 @@
     <div>
       <div class="charts2">
         <div class="chartcard">
-          <h4>Compliant provider supply · 36 months</h4>
+          <h3>Compliant provider supply · 36 months</h3>
           <p class="cap">Machines online ≥90% of the month (the ones earning the floor and serving demand).</p>
           <canvas id="b_supply" height="200"></canvas>
           <div class="legend">
@@ -144,13 +146,13 @@
           </div>
         </div>
         <div class="chartcard">
-          <h4>Coordinator subsidy spend · $/month</h4>
+          <h3>Coordinator subsidy spend · $/month</h3>
           <p class="cap">The calendar taper cuts spend on a fixed schedule. The flat floor and retention floor hold the same budget — but the retention floor directs it to the providers who need it (see supply, left).</p>
           <canvas id="b_sub_c" height="200"></canvas>
         </div>
       </div>
       <div class="chartcard" style="margin-top:16px">
-        <h4>Retention phase diagram — calendar taper</h4>
+        <h3>Retention phase diagram — calendar taper</h3>
         <p class="cap">Fraction of peak compliant supply retained at 36 months, over taper rate × demand growth, at the live 0.6% demand anchor. ● = current scenario. Stability is a demand-growth diagonal: ~6× the taper rate at a slow 2%/mo taper, falling toward ~2× at 8–12%/mo. A 0%/mo (fixed) budget is stable everywhere.</p>
         <canvas id="b_heat" height="230"></canvas>
         <div class="legend"><span><i style="background:var(--bad)"></i>collapse</span><span><i style="background:var(--warn)"></i>cliff/erosion</span><span><i style="background:var(--good)"></i>stable</span></div>
